@@ -654,18 +654,19 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .prod-bld.boost .prod-qt{color:#f4adff;}   /* a boost applies to this building: its live countdown is violet */
 .prod-snd{background:none;border:0;cursor:pointer;font-size:.8em;margin-left:8px;padding:0 4px;line-height:1;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
 .prod-snd:hover{transform:scale(1.15);}
-#mastMenu{position:fixed;z-index:100000;width:min(520px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:500 14px/1.35 var(--font-body);}
+#mastMenu{position:fixed;z-index:100000;width:min(640px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:500 14px/1.35 var(--font-body);}
 #mastMenu h4{margin:0;font:700 22px/1.1 var(--font-display);color:var(--ink);}
 #mastMenu .mm-sub{font-size:12.5px;color:var(--ink-soft);margin:4px 0 10px;}
-#mastMenu .mm-bar{display:flex;gap:6px;margin-bottom:10px;}
-#mastMenu .mm-bar button{padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:var(--paper-raised);color:var(--ink);font:600 12.5px var(--font-body);cursor:pointer;}
-#mastMenu .mm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;}
-#mastMenu .mm-c{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;background:var(--paper-raised);color:var(--ink);font-weight:600;font-size:13px;}
-#mastMenu .mm-c img{width:26px;height:26px;object-fit:contain;flex:0 0 auto;}
-#mastMenu .mm-c span{flex:1;min-width:0;line-height:1.15;}
-#mastMenu .mm-c i{font-style:normal;color:var(--ink-soft);opacity:.5;}
-#mastMenu .mm-c.on{border-color:#e0a800;background:color-mix(in srgb,#ffc928 20%,transparent);}
-#mastMenu .mm-c.on i{color:#e0a800;opacity:1;}
+#mastMenu .mm-grid{display:grid;gap:0;align-items:stretch;min-width:max-content;}
+#mastMenu .mm-h{position:sticky;top:-14px;z-index:2;background:var(--paper);height:40px;display:flex;align-items:center;justify-content:center;font:700 10.5px/1 var(--font-body);color:var(--ink);cursor:pointer;border-bottom:2px solid var(--line);overflow:hidden;}
+#mastMenu .mm-h.mm-corner{cursor:default;}
+#mastMenu .mm-h.mm-a:hover{color:var(--teal);}
+#mastMenu .mm-n{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:32px;padding:0 4px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink);}
+#mastMenu .mm-n img{width:24px;height:24px;object-fit:contain;flex:0 0 auto;}
+#mastMenu .mm-n:hover{color:var(--teal);}
+#mastMenu .mm-c{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-size:15px;color:#e0a800;}
+#mastMenu .mm-c:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);}
+#mastMenu .mm-c.on{background:color-mix(in srgb,#ffc928 22%,transparent);}
 #alarmMenu{position:fixed;z-index:100000;width:min(480px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:500 14px/1.35 var(--font-body);}
 #alarmMenu h4{margin:0;font:700 22px/1.1 var(--font-display);display:flex;align-items:center;gap:8px;color:var(--ink);}
 #alarmMenu .am-sub{font-size:12.5px;color:var(--ink-soft);margin:4px 0 12px;}
@@ -4424,7 +4425,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261129-101937';
+const APP_BUILD='20261129-102124';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
@@ -4824,7 +4825,7 @@ function prodNorm(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCa
 function prodList(a){                                // [{i, b:building, items:[goods file,...]}]
   const out=[];
   for(let i=0;i<PROD_MAX;i++){ const v=games.checks[prodKey(a,i)]; if(typeof v!=='string') continue;
-    const p=v.split('|'), b=PROD_BY[p[0]]; if(!b) continue;
+    const p=v.split('|'), b0=PROD_BY[p[0]]; if(!b0) continue; const b=prodBA(a,b0);
     out.push({i,b,items:(p[1]||'').split(',').filter(Boolean),start:parseInt(p[2],10)||0,done:(p[3]||'').split(',').filter(Boolean),last:parseInt(p[4],10)||0}); }
   return out;
 }
@@ -4981,7 +4982,7 @@ function prodFree(a){ for(let i=0;i<PROD_MAX;i++) if(typeof games.checks[prodKey
 function prodAddBuilding(a,b){ const i=prodFree(a); if(i<0) return -1; prodSave(a,i,b,[]); return i; }
 function prodAddCrop(a,b){ const i=prodFree(a); if(i>=0) prodSave(a,i,b,[b.i[0][2]],Date.now()); return i; }
 function prodAddItem(a,b,file){
-  const L=prodList(a); const e=L.find(x=>x.b===b && x.items.length<PROD_SLOTS) || null;
+  const L=prodList(a); const e=L.find(x=>x.b.s===b.s && x.items.length<PROD_SLOTS) || null;
   if(e){ prodSave(a,e.i,b,e.items.concat(file),e.items.length?e.start:Date.now()); return e.i; }
   const i=prodFree(a); if(i>=0) prodSave(a,i,b,[file],Date.now()); return i;
 }
@@ -5674,24 +5675,33 @@ const PROD_ANIMAL=new Set(['TOM','Honeycomb','Egg','Mussel meat','Milk','Bacon',
 const PROD_BASE=new WeakMap(); let PROD_BOOST={h:0,p:0,n:0};
 const PROD_BOOST_TXT={h:['Normal Harvest','Harvest Boost!'],p:['Normal Production','Production Boost!'],n:['Normal Nature','Generous Nature!']};
 function prodKind(b){ if(!b.crop) return 'p'; if(PROD_ANIMAL.has(b.n)) return ''; const it=b.i[0]; return (PROD_BASE.has(it)?PROD_BASE.get(it):it[3])>=900?'n':'h'; }   // a tree or bush takes 15 h or more
-let PROD_MAST=new Set();   // buildings with 3 stars: every item takes floor(85%) of its minutes, then the boost halves it
-function prodApplyBoost(){ Object.keys(PROD_BY).forEach(s=>{ const b=PROD_BY[s], k=prodKind(b), m=k==='p'&&PROD_MAST.has(s); b.i.forEach(it=>{ if(!PROD_BASE.has(it)) PROD_BASE.set(it,it[3]); let v=PROD_BASE.get(it); if(m) v=Math.floor(v*85/100); it[3]=v/(k&&PROD_BOOST[k]?2:1); }); }); }
-function prodBoostLoad(){ const v=String(games.checks['prodcfg::boost']||''), nb={h:+v.includes('h'),p:+v.includes('p'),n:+v.includes('n')}; const ch=nb.h!==PROD_BOOST.h||nb.p!==PROD_BOOST.p||nb.n!==PROD_BOOST.n; const mv=String(games.checks['prodcfg::mastery']||'').split(',').filter(Boolean), mset=new Set(mv), mch=mset.size!==PROD_MAST.size||mv.some(x=>!PROD_MAST.has(x)); PROD_MAST=mset; PROD_BOOST=nb; if(ch||mch) prodApplyBoost(); prodBoostBtns(); try{ mastBtn(); }catch(_){} return ch||mch; }
+let PROD_MAST={}, PROD_MC=new Map();   // 3-star machines per account: every item takes floor(85%) of its minutes, then the boost halves it
+function prodApplyBoost(){ PROD_MC.clear(); Object.keys(PROD_BY).forEach(s=>{ const b=PROD_BY[s], k=prodKind(b); b.i.forEach(it=>{ if(!PROD_BASE.has(it)) PROD_BASE.set(it,it[3]); it[3]=PROD_BASE.get(it)/(k&&PROD_BOOST[k]?2:1); }); }); }
+function prodBA(a,b){ if(b.crop||!PROD_MAST[a]||!PROD_MAST[a].has(b.s)) return b; const key=a+'|'+b.s; let v=PROD_MC.get(key); if(!v){ v=Object.assign({},b,{i:b.i.map(it=>[it[0],it[1],it[2],Math.floor((PROD_BASE.has(it)?PROD_BASE.get(it):it[3])*85/100)/(PROD_BOOST.p?2:1)])}); PROD_MC.set(key,v); } return v; }
+function prodBoostLoad(){ const v=String(games.checks['prodcfg::boost']||''), nb={h:+v.includes('h'),p:+v.includes('p'),n:+v.includes('n')}; const ch=nb.h!==PROD_BOOST.h||nb.p!==PROD_BOOST.p||nb.n!==PROD_BOOST.n; const nm={}; let mch=false; GAME_ACCOUNTS.forEach(a=>{ const mv=String(games.checks['prodcfg::mast::'+a.id]||'').split(',').filter(Boolean), o=PROD_MAST[a.id]; if(mv.length) nm[a.id]=new Set(mv); if((o?o.size:0)!==mv.length||mv.some(x=>!(o&&o.has(x)))) mch=true; }); PROD_MAST=nm; PROD_BOOST=nb; if(ch||mch) prodApplyBoost(); prodBoostBtns(); try{ mastBtn(); }catch(_){} return ch||mch; }
 function prodBoostBtns(){ ['h','p','n'].forEach(k=>{ const el=document.querySelector('.prod-boost[data-k='+k+']'); if(!el) return; el.textContent=PROD_BOOST_TXT[k][PROD_BOOST[k]]; el.classList.toggle('on',!!PROD_BOOST[k]); }); }
 document.querySelectorAll('.prod-boost').forEach(el=>el.onclick=()=>{ const k=el.dataset.k, nb=Object.assign({},PROD_BOOST); nb[k]=nb[k]?0:1;
   const v=(nb.h?'h':'')+(nb.p?'p':'')+(nb.n?'n':''); writeCheckValue('prodcfg::boost',v||false); prodBoostLoad(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} });
 prodApplyBoost(); prodBoostBtns();
-function mastBtn(){ const b=document.getElementById('prodMast'); if(!b) return; b.textContent='\u2605 Mastery'+(PROD_MAST.size?' ('+PROD_MAST.size+')':''); b.style.background=PROD_MAST.size?'#c28f00':'var(--ink-soft)'; }
-function mastSave(set){ const v=[...set].join(','); writeCheckValue('prodcfg::mastery',v||false); prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} }
+function mastCount(){ return Object.values(PROD_MAST).reduce((t,x)=>t+x.size,0); }
+function mastBtn(){ const b=document.getElementById('prodMast'); if(!b) return; const n=mastCount(); b.textContent='\u2605 Mastery'+(n?' ('+n+')':''); b.style.background=n?'#c28f00':'var(--ink-soft)'; }
+function mastSave(a,set){ const v=[...set].join(','); writeCheckValue('prodcfg::mast::'+a,v||false); prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} }
 let mastDrag=null;
-function mastRender(){ const el=document.getElementById('mastMenu'); if(!el) return; const list=PROD_DATA.filter(b=>!b.crop&&prodKind(PROD_BY[b.s])==='p').sort((a,b)=>a.n.localeCompare(b.n));
-  el.innerHTML='<h4>\u2605 Machine Mastery</h4><div class="mm-sub">3 stars = 15% faster (rounded down to whole minutes, same as the wiki). Applies to every account. Tap or swipe to toggle.</div><div class="mm-bar"><button data-m="all">All \u2605\u2605\u2605</button><button data-m="none">None</button></div><div class="mm-g"></div>';
-  const g=el.querySelector('.mm-g'); list.forEach(b=>{ const d=document.createElement('div'); d.className='mm-c'+(PROD_MAST.has(b.s)?' on':''); d.dataset.s=b.s; d.innerHTML='<img alt="" src="'+PROD_IMG+b.s+'.webp"><span>'+hsrEsc(b.n)+'</span><i>\u2605</i>';
-    d.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); const on=!PROD_MAST.has(b.s); mastDrag={on,set:new Set(PROD_MAST)}; mastPaint(d); }); g.appendChild(d); });
-  el.querySelectorAll('.mm-bar button').forEach(x=>x.onclick=()=>mastSave(x.dataset.m==='all'?new Set(list.map(b=>b.s)):new Set())); }
-function mastPaint(c){ const d=mastDrag; if(!d) return; const s=c.dataset.s; if(d.set.has(s)===d.on) return; d.on?d.set.add(s):d.set.delete(s); c.classList.toggle('on',d.on); }
+const mastShort=a=>String(a.label).replace(/[^\x20-\x7e]/g,'').trim().slice(0,4)||a.id;
+function mastList(){ return PROD_DATA.filter(b=>!b.crop&&prodKind(PROD_BY[b.s])==='p').sort((a,b)=>a.n.localeCompare(b.n)); }
+function mastRender(){ const el=document.getElementById('mastMenu'); if(!el) return; const list=mastList(), top=el.scrollTop;
+  el.innerHTML='<h4>\u2605 Machine Mastery</h4><div class="mm-sub">3 stars = 15% faster (whole minutes, rounded down, same as the wiki). Set per account. Tap or swipe the cells; tap a name or an account to fill its row or column.</div><div class="mm-grid"></div>';
+  const g=el.querySelector('.mm-grid'); g.style.gridTemplateColumns='minmax(120px,1fr) repeat('+GAME_ACCOUNTS.length+',34px)';
+  const cell=(cls,t)=>{ const d=document.createElement('div'); d.className=cls; if(t!=null) d.textContent=t; g.appendChild(d); return d; };
+  cell('mm-h mm-corner'); GAME_ACCOUNTS.forEach(a=>{ const d=cell('mm-h mm-a',mastShort(a)); d.title=a.label+' \u2014 tap to fill or clear the column'; d.onclick=()=>{ const all=list.every(b=>PROD_MAST[a.id]&&PROD_MAST[a.id].has(b.s)); mastSave(a.id,all?new Set():new Set(list.map(b=>b.s))); }; });
+  list.forEach(b=>{ const n=cell('mm-n'); n.innerHTML='<img alt="" src="'+PROD_IMG+b.s+'.webp"><span>'+hsrEsc(b.n)+'</span>'; n.title='Tap to fill or clear the row';
+    n.onclick=()=>{ const all=GAME_ACCOUNTS.every(a=>PROD_MAST[a.id]&&PROD_MAST[a.id].has(b.s)); GAME_ACCOUNTS.forEach(a=>{ const set=new Set(PROD_MAST[a.id]||[]); all?set.delete(b.s):set.add(b.s); writeCheckValue('prodcfg::mast::'+a.id,[...set].join(',')||false); }); prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} };
+    GAME_ACCOUNTS.forEach(a=>{ const on=!!(PROD_MAST[a.id]&&PROD_MAST[a.id].has(b.s)), d=cell('mm-c'+(on?' on':''),on?'\u2605':''); d.dataset.a=a.id; d.dataset.s=b.s; d.title=b.n+' \u00b7 '+a.label;
+      d.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); mastDrag={on:!on,draft:{},touched:new Set()}; mastPaint(d); }); }); });
+  el.scrollTop=top; }
+function mastPaint(c){ const d=mastDrag; if(!d) return; const a=c.dataset.a, s=c.dataset.s; if(!d.draft[a]) d.draft[a]=new Set(PROD_MAST[a]||[]); if(d.draft[a].has(s)===d.on) return; d.on?d.draft[a].add(s):d.draft[a].delete(s); c.classList.toggle('on',d.on); c.textContent=d.on?'\u2605':''; d.touched.add(a); }
 document.addEventListener('pointermove',e=>{ if(!mastDrag) return; const t=document.elementFromPoint(e.clientX,e.clientY), c=t&&t.closest&&t.closest('#mastMenu .mm-c'); if(c) mastPaint(c); });
-['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{ const d=mastDrag; if(!d) return; mastDrag=null; mastSave(d.set); }));
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{ const d=mastDrag; if(!d) return; mastDrag=null; d.touched.forEach(a=>writeCheckValue('prodcfg::mast::'+a,[...d.draft[a]].join(',')||false)); if(d.touched.size){ prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} } }));
 document.getElementById('prodMast').onclick=e=>{ e.stopPropagation(); let el=document.getElementById('mastMenu'); if(el){ el.remove(); return; } el=document.createElement('div'); el.id='mastMenu'; el.addEventListener('click',ev=>ev.stopPropagation()); document.body.appendChild(el); mastRender();
   const r=e.currentTarget.getBoundingClientRect(); el.style.top=Math.min(r.bottom+8,window.innerHeight-120)+'px'; el.style.left=Math.max(10,Math.min(r.left-10,window.innerWidth-el.offsetWidth-10))+'px'; };
 document.addEventListener('click',e=>{ const m=document.getElementById('mastMenu'); if(m&&!m.contains(e.target)&&e.target.id!=='prodMast') m.remove(); });
