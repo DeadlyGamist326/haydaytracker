@@ -654,7 +654,7 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .prod-bld.boost .prod-qt{color:#f4adff;}   /* a boost applies to this building: its live countdown is violet */
 .prod-snd{background:none;border:0;cursor:pointer;font-size:.8em;margin-left:8px;padding:0 4px;line-height:1;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
 .prod-snd:hover{transform:scale(1.15);}
-#mastMenu{position:fixed;z-index:100000;width:min(640px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:500 14px/1.35 var(--font-body);}
+#mastMenu{position:fixed;z-index:100000;width:min(700px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:500 14px/1.35 var(--font-body);}
 #mastMenu h4{margin:0;font:700 22px/1.1 var(--font-display);color:var(--ink);}
 #mastMenu .mm-sub{font-size:12.5px;color:var(--ink-soft);margin:4px 0 10px;}
 #mastMenu .mm-grid{display:grid;gap:0;align-items:stretch;min-width:max-content;}
@@ -4425,7 +4425,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261129-102158';
+const APP_BUILD='20261129-103847';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
@@ -5688,13 +5688,13 @@ function mastBtn(){ const b=document.getElementById('prodMast'); if(!b) return; 
 function mastSave(a,set){ const v=[...set].join(','); writeCheckValue('prodcfg::mast::'+a,v||false); prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} }
 let mastDrag=null;
 const mastShort=a=>{ const e=String(a.label).replace(/[\x20-\x7e]/g,'').trim(); return e||String(a.label).trim().slice(0,2); };
-function mastList(){ return PROD_DATA.filter(b=>!b.crop&&prodKind(PROD_BY[b.s])==='p').sort((a,b)=>a.n.localeCompare(b.n)); }
+function mastList(){ return PROD_DATA.filter(b=>!b.crop&&prodKind(PROD_BY[b.s])==='p').sort((a,b)=>(a.l||0)-(b.l||0)||a.n.localeCompare(b.n)); }
 function mastRender(){ const el=document.getElementById('mastMenu'); if(!el) return; const list=mastList(), top=el.scrollTop;
   el.innerHTML='<h4>\u2605 Machine Mastery</h4><div class="mm-sub">3 stars = 15% faster (whole minutes, rounded down, same as the wiki). Set per account. Tap or swipe the cells; tap a name or an account to fill its row or column.</div><div class="mm-grid"></div>';
   const g=el.querySelector('.mm-grid'); g.style.gridTemplateColumns='minmax(120px,1fr) repeat('+GAME_ACCOUNTS.length+',34px)';
   const cell=(cls,t)=>{ const d=document.createElement('div'); d.className=cls; if(t!=null) d.textContent=t; g.appendChild(d); return d; };
   cell('mm-h mm-corner'); GAME_ACCOUNTS.forEach(a=>{ const d=cell('mm-h mm-a',mastShort(a)); d.title=a.label+' \u2014 tap to fill or clear the column'; d.onclick=()=>{ const all=list.every(b=>PROD_MAST[a.id]&&PROD_MAST[a.id].has(b.s)); mastSave(a.id,all?new Set():new Set(list.map(b=>b.s))); }; });
-  list.forEach(b=>{ const n=cell('mm-n'); n.innerHTML='<img alt="" src="'+PROD_IMG+b.s+'.webp"><span>'+hsrEsc(b.n)+'</span>'; n.title='Tap to fill or clear the row';
+  list.forEach(b=>{ const n=cell('mm-n'); n.innerHTML='<img alt="" src="'+PROD_IMG+b.s+'.webp"><span>'+hsrEsc(b.n)+'</span><small style="margin-left:auto;color:var(--ink-soft);font-weight:600;font-size:11px;">Lv '+(b.l||'?')+'</small>'; n.title='Unlocks at level '+(b.l||'?')+' \u2014 tap to fill or clear the row';
     n.onclick=()=>{ const all=GAME_ACCOUNTS.every(a=>PROD_MAST[a.id]&&PROD_MAST[a.id].has(b.s)); GAME_ACCOUNTS.forEach(a=>{ const set=new Set(PROD_MAST[a.id]||[]); all?set.delete(b.s):set.add(b.s); writeCheckValue('prodcfg::mast::'+a.id,[...set].join(',')||false); }); prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} };
     GAME_ACCOUNTS.forEach(a=>{ const on=!!(PROD_MAST[a.id]&&PROD_MAST[a.id].has(b.s)), d=cell('mm-c'+(on?' on':''),on?'\u2605':''); d.dataset.a=a.id; d.dataset.s=b.s; d.title=b.n+' \u00b7 '+a.label;
       d.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); mastDrag={on:!on,draft:{},touched:new Set()}; mastPaint(d); }); }); });
