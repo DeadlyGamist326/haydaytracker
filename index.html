@@ -4425,7 +4425,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261129-234504';
+const APP_BUILD='20261129-235840';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
@@ -5676,7 +5676,7 @@ const PROD_BASE=new WeakMap(); let PROD_BOOST={h:0,p:0,n:0};
 const PROD_BOOST_TXT={h:['Normal Harvest','Harvest Boost!'],p:['Normal Production','Production Boost!'],n:['Normal Nature','Generous Nature!']};
 function prodKind(b){ if(!b.crop) return 'p'; if(PROD_ANIMAL.has(b.n)) return ''; const it=b.i[0]; return (PROD_BASE.has(it)?PROD_BASE.get(it):it[3])>=900?'n':'h'; }   // a tree or bush takes 15 h or more
 let PROD_MAST={}, PROD_MC=new Map();   // 3-star machines per account: every item takes floor(85%) of its minutes, then the boost halves it and rounds down again
-function prodApplyBoost(){ PROD_MC.clear(); Object.keys(PROD_BY).forEach(s=>{ const b=PROD_BY[s], k=prodKind(b); b.i.forEach(it=>{ if(!PROD_BASE.has(it)) PROD_BASE.set(it,it[3]); it[3]=PROD_BASE.get(it)/(k&&PROD_BOOST[k]?2:1); }); }); }
+function prodApplyBoost(){ PROD_MC.clear(); Object.keys(PROD_BY).forEach(s=>{ const b=PROD_BY[s], k=prodKind(b); b.i.forEach(it=>{ if(!PROD_BASE.has(it)) PROD_BASE.set(it,it[3]); it[3]=k&&PROD_BOOST[k]?(k==='p'?Math.floor(PROD_BASE.get(it)/2):PROD_BASE.get(it)/2):PROD_BASE.get(it); }); }); }
 function prodBA(a,b){ if(b.crop||!PROD_MAST[a]||!PROD_MAST[a].has(b.s)) return b; const key=a+'|'+b.s; let v=PROD_MC.get(key); if(!v){ v=Object.assign({},b,{i:b.i.map(it=>[it[0],it[1],it[2],(v=>PROD_BOOST.p?Math.floor(v/2):v)(Math.floor((PROD_BASE.has(it)?PROD_BASE.get(it):it[3])*85/100))])}); PROD_MC.set(key,v); } return v; }
 function prodBoostLoad(){ const v=String(games.checks['prodcfg::boost']||''), nb={h:+v.includes('h'),p:+v.includes('p'),n:+v.includes('n')}; const ch=nb.h!==PROD_BOOST.h||nb.p!==PROD_BOOST.p||nb.n!==PROD_BOOST.n; const nm={}; let mch=false; GAME_ACCOUNTS.forEach(a=>{ const mv=String(games.checks['prodcfg::mast::'+a.id]||'').split(',').filter(Boolean), o=PROD_MAST[a.id]; if(mv.length) nm[a.id]=new Set(mv); if((o?o.size:0)!==mv.length||mv.some(x=>!(o&&o.has(x)))) mch=true; }); PROD_MAST=nm; PROD_BOOST=nb; if(ch||mch) prodApplyBoost(); prodBoostBtns(); try{ mastBtn(); }catch(_){} return ch||mch; }
 function prodBoostBtns(){ ['h','p','n'].forEach(k=>{ const el=document.querySelector('.prod-boost[data-k='+k+']'); if(!el) return; el.textContent=PROD_BOOST_TXT[k][PROD_BOOST[k]]; el.classList.toggle('on',!!PROD_BOOST[k]); }); }
