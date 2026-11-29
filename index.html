@@ -658,7 +658,7 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 #mastMenu h4{margin:0;font:700 22px/1.1 var(--font-display);color:var(--ink);}
 #mastMenu .mm-sub{font-size:12.5px;color:var(--ink-soft);margin:4px 0 10px;}
 #mastMenu .mm-grid{display:grid;gap:0;align-items:stretch;min-width:max-content;}
-#mastMenu .mm-h{position:sticky;top:-14px;z-index:2;background:var(--paper);height:40px;display:flex;align-items:center;justify-content:center;font:700 10.5px/1 var(--font-body);color:var(--ink);cursor:pointer;border-bottom:2px solid var(--line);overflow:hidden;}
+#mastMenu .mm-h{position:sticky;top:-14px;z-index:2;background:var(--paper);height:40px;display:flex;align-items:center;justify-content:center;font:700 20px/1 var(--font-body);color:var(--ink);cursor:pointer;border-bottom:2px solid var(--line);overflow:hidden;}
 #mastMenu .mm-h.mm-corner{cursor:default;}
 #mastMenu .mm-h.mm-a:hover{color:var(--teal);}
 #mastMenu .mm-n{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:32px;padding:0 4px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink);}
@@ -4425,7 +4425,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261129-102124';
+const APP_BUILD='20261129-102158';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
@@ -5687,7 +5687,7 @@ function mastCount(){ return Object.values(PROD_MAST).reduce((t,x)=>t+x.size,0);
 function mastBtn(){ const b=document.getElementById('prodMast'); if(!b) return; const n=mastCount(); b.textContent='\u2605 Mastery'+(n?' ('+n+')':''); b.style.background=n?'#c28f00':'var(--ink-soft)'; }
 function mastSave(a,set){ const v=[...set].join(','); writeCheckValue('prodcfg::mast::'+a,v||false); prodBoostLoad(); mastRender(); prodRender(); prodFitSoon(); try{ nativeAlarmSoon(); }catch(_){} }
 let mastDrag=null;
-const mastShort=a=>String(a.label).replace(/[^\x20-\x7e]/g,'').trim().slice(0,4)||a.id;
+const mastShort=a=>{ const e=String(a.label).replace(/[\x20-\x7e]/g,'').trim(); return e||String(a.label).trim().slice(0,2); };
 function mastList(){ return PROD_DATA.filter(b=>!b.crop&&prodKind(PROD_BY[b.s])==='p').sort((a,b)=>a.n.localeCompare(b.n)); }
 function mastRender(){ const el=document.getElementById('mastMenu'); if(!el) return; const list=mastList(), top=el.scrollTop;
   el.innerHTML='<h4>\u2605 Machine Mastery</h4><div class="mm-sub">3 stars = 15% faster (whole minutes, rounded down, same as the wiki). Set per account. Tap or swipe the cells; tap a name or an account to fill its row or column.</div><div class="mm-grid"></div>';
