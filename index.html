@@ -679,6 +679,10 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 #alarmMenu .am-n,#alarmMenu .am-c{border-top:1px solid var(--line);min-height:38px;display:flex;align-items:center;}
 #alarmMenu .am-n{padding:0 4px;font-weight:600;color:var(--ink);}
 #alarmMenu .am-c{justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-size:21px;line-height:1;}
+#alarmMenu .am-sep{border-top:2px solid var(--line);margin-top:6px;}
+#alarmMenu .am-s{border-top:2px solid var(--line);margin-top:6px;min-height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:700 13px var(--font-body);color:var(--ink-soft);user-select:none;-webkit-user-select:none;}
+#alarmMenu .am-s:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);}
+#alarmMenu .am-s.on{background:color-mix(in srgb,var(--teal) 24%,transparent);color:var(--ink);}
 #alarmMenu .am-c:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);}
 #alarmMenu .am-c.mine{background:color-mix(in srgb,var(--teal) 10%,transparent);}
 #alarmMenu .am-c.off,#alarmMenu .am-c.mine.off{background:color-mix(in srgb,#e5484d 16%,transparent);}   /* muted */
@@ -4425,7 +4429,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261130-133758';
+const APP_BUILD='20261130-133929';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
@@ -4842,6 +4846,8 @@ const PROD_DONE=new Audio('data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
 let bellInit=false, bellUnlocked=false; const bellSeen=new Set(), doneSeen=new Set();
 document.addEventListener('pointerdown',()=>{ if(bellUnlocked) return; bellUnlocked=true; try{ PROD_DONE.muted=true; PROD_DONE.play().then(()=>{ PROD_DONE.pause(); PROD_DONE.currentTime=0; PROD_DONE.muted=false; }).catch(()=>{ PROD_DONE.muted=false; }); }catch(_){} PROD_BELL.muted=true; PROD_BELL.play().then(()=>{ PROD_BELL.pause(); PROD_BELL.currentTime=0; PROD_BELL.muted=false; }).catch(()=>{ PROD_BELL.muted=false; bellUnlocked=false; }); },{once:false});
 // ---- Alarm sounds menu: mute / unmute per account, shared by every device whose registered name contains "Lotus" or "Naia" (the two groups are separate) ----
+function in30(g){ return !!(games&&games.checks&&games.checks['alarmin30::'+g]); }
+function prodNow(){ const g=alarmGroup(); return Date.now()-(g&&in30(g)?30000:0); }   // "-30 secs Input": a fresh timer starts 30 s early
 function alarmGroup(){ const n=String(deviceName||'').toLowerCase(); return n.includes('lotus')?'lotus':n.includes('naia')?'naia':''; }
 function alarmMutedSet(g){ return new Set(String(games.checks['alarmmute::'+g]||'').split(',').filter(Boolean)); }
 function alarmMuted(acId){ const g=alarmGroup(); return !!g&&alarmMutedSet(g).has(acId); }
@@ -4864,6 +4870,8 @@ function alarmMenuRender(){ const el=document.getElementById('alarmMenu'); if(!e
       d.title=(g==='lotus'?'Lotus':'Naia')+' \u00b7 '+a.label; const ic=document.createElement('span'); ic.textContent=off?'\uD83D\uDD07':'\uD83D\uDD0A'; d.appendChild(ic);
       d.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); alarmDrag={draft:{lotus:alarmMutedSet('lotus'),naia:alarmMutedSet('naia')},mute:!alarmMutedSet(g).has(a.id),touched:new Set(),root:el}; alarmPaint(d); });
       d.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; e.preventDefault(); const s2=alarmMutedSet(g); if(s2.has(a.id)) s2.delete(a.id); else s2.add(a.id); alarmSave(g,s2); }); }); });
+  { const r=cell('\u23f1 \u221230 secs Input','am-n am-sep'); r.title='A fresh timer starts 30 seconds early, for the first item you put in a building'; G.forEach(([g])=>{ const on=in30(g), d=cell(null,'am-s'+(g===mine?' mine':'')+(on?' on':'')); d.setAttribute('role','button'); d.tabIndex=0; d.textContent=on?'\u221230s \u2713':'Off';
+      const tg=()=>{ writeCheckValue('alarmin30::'+g,in30(g)?false:true); alarmMenuRender(); }; d.onclick=tg; d.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } }); }); }
   el.appendChild(grid); }
 function alarmMenuToggle(){ let el=document.getElementById('alarmMenu'); if(el){ el.remove(); return; } if(!alarmGroup()) return; el=document.createElement('div'); el.id='alarmMenu'; el.addEventListener('click',e=>e.stopPropagation()); document.body.appendChild(el); alarmMenuRender();
   const r=document.getElementById('prodSnd').getBoundingClientRect(); el.style.top=Math.min(r.bottom+8,window.innerHeight-120)+'px'; el.style.left=Math.max(10,Math.min(r.left-10,window.innerWidth-el.offsetWidth-10))+'px'; }
@@ -4983,11 +4991,11 @@ function prodSettle(){
 }
 function prodFree(a){ for(let i=0;i<PROD_MAX;i++) if(typeof games.checks[prodKey(a,i)]!=='string') return i; return -1; }
 function prodAddBuilding(a,b){ const i=prodFree(a); if(i<0) return -1; prodSave(a,i,b,[]); return i; }
-function prodAddCrop(a,b){ const i=prodFree(a); if(i>=0) prodSave(a,i,b,[b.i[0][2]],Date.now()); return i; }
+function prodAddCrop(a,b){ const i=prodFree(a); if(i>=0) prodSave(a,i,b,[b.i[0][2]],prodNow()); return i; }
 function prodAddItem(a,b,file){
   const L=prodList(a); const e=L.find(x=>x.b.s===b.s && x.items.length<PROD_SLOTS) || null;
-  if(e){ prodSave(a,e.i,b,e.items.concat(file),e.items.length?e.start:Date.now()); return e.i; }
-  const i=prodFree(a); if(i>=0) prodSave(a,i,b,[file],Date.now()); return i;
+  if(e){ prodSave(a,e.i,b,e.items.concat(file),e.items.length?e.start:prodNow()); return e.i; }
+  const i=prodFree(a); if(i>=0) prodSave(a,i,b,[file],prodNow()); return i;
 }
 // where the finished products float under a building (from the user's layout 1..9): [left%, top%, width%] of the pile box (aspect 975:545)
 const PROD_PILE=(()=>{ const c=[[510,615,420],[265,520,340],[775,520,340],[175,385,310],[845,370,300],[400,345,290],[620,340,270],[255,255,270],[790,250,260]];
@@ -5420,7 +5428,7 @@ function prodWheelPlace(){
     el.onclick=ev=>{ ev.stopPropagation(); if(sl.lock) return;
       const cur=prodList(a).find(x=>x.i===i); if(!cur) return;
       if(cur.items.length>=PROD_SLOTS){ el.classList.remove('full'); void el.offsetWidth; el.classList.add('full'); return; }
-      prodSave(a,i,cur.b,cur.items.concat(sl.it[2]),cur.items.length?cur.start:Date.now()); prodRender(); };
+      prodSave(a,i,cur.b,cur.items.concat(sl.it[2]),cur.items.length?cur.start:prodNow()); prodRender(); };
     w.appendChild(el);
   });
   if(pages>1){
