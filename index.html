@@ -4320,23 +4320,26 @@ const HSR_LOTUS={
 };
 
 const HSR_NAIA={
-  summary:[{ic:'ic-jade-big',name:'Stellar Jade',cur:2545,max:6380},{ic:'ic-pass-big',name:'Star Rail Special Pass',cur:20,max:20}],
+  summary:[{ic:'ic-jade-big',name:'Stellar Jade',cur:3865,max:6380},{ic:'ic-pass-big',name:'Star Rail Special Pass',cur:20,max:20}],
   progress:[
-    {t:'The Fluffy Movie: Overheated',img:'th-fluffy',rw:'ic-jade',cur:840,max:1200,end:'2026-12-23T04:00:00+08:00'},
-    {t:'Now, Lay Laughter to All Stars',img:'th-laughter',rw:'ic-jade',cur:0,max:490,tag:'Trailblaze Mission Available'},],
+    {t:'Now, Lay Laughter to All Stars',img:'th-laughter',rw:'ic-jade',cur:0,max:490,tag:'Trailblaze Mission Available'},
+    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:0,max:225,end:'2026-12-14T04:00:00+08:00'}],
   soon:[
-    {t:'Pure Fiction • Fiction Made Truth',img:'th-pure-fiction',rw:'ic-jade',cur:0,max:900,start:'2026-11-30T04:00:00+08:00'},
-    {t:'Accumulated Point Rewards',img:'th-accumulated2',rw:'ic-jade',cur:0,max:900,start:'2026-11-30T04:00:00+08:00'},
-    {t:'Aptitude Showcase',img:'th-aptitude',rw:'ic-jade',cur:0,max:60,start:'2026-12-02T12:00:00+08:00'},
-    {t:'Memory of Chaos • Echo of Darkness',img:'th-moc',rw:'ic-jade',cur:0,max:900,start:'2026-12-14T04:00:00+08:00'}],
+    {t:'Memory of Chaos • Echo of Darkness',img:'th-moc',rw:'ic-jade',cur:0,max:900,start:'2026-12-14T04:00:00+08:00'},
+    {t:'Accumulated Point Rewards',img:'th-accumulated2',rw:'ic-jade',cur:0,max:450,start:'2026-12-14T04:00:00+08:00'}],
   done:[
     {t:'Aha Reckons You Need This',img:'th-aha',rw:'ic-pass',cur:20,max:20},
+    {t:'The Fluffy Movie: Overheated',img:'th-fluffy',rw:'ic-jade',cur:1200,max:1200},
     {t:'Interastral Peace Gala: Road to Fame',img:'th-gala',rw:'ic-jade',cur:500,max:500},
     {t:'Apocalyptic Shadow • Navigator’s Netherveil',img:'th-apocalyptic',rw:'ic-jade',cur:900,max:900},
+    {t:'Pure Fiction • Fiction Made Truth',img:'th-pure-fiction',rw:'ic-jade',cur:900,max:900},
     {t:'Aptitude Showcase',img:'th-done-aptitude2',rw:'ic-jade',cur:60,max:60},
-    {t:'Aptitude Showcase',img:'th-done-aptitude1',rw:'ic-jade',cur:20,max:20},
-    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:225,max:225}],
-  ended:[{t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:0,max:225}]
+    {t:'Aptitude Showcase',img:'th-done-aptitude1',rw:'ic-jade',cur:20,max:20}],
+  ended:[
+    {t:'Aptitude Showcase',img:'th-done-aptitude3',rw:'ic-jade',cur:60,max:60},
+    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:0,max:225},
+    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:225,max:225},
+    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:0,max:225}]
 };
 const HSR_NAIA_PROFILE={
   name:'Naia', level:70, badges:['A5-1','X2'], birthday:'Birthday 5/3', uid:'UID 839255530',
@@ -4429,7 +4432,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261130-161239';
+const APP_BUILD='20261209-002037';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
