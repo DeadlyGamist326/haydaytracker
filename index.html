@@ -4320,10 +4320,9 @@ const HSR_LOTUS={
 };
 
 const HSR_NAIA={
-  summary:[{ic:'ic-jade-big',name:'Stellar Jade',cur:3865,max:6380},{ic:'ic-pass-big',name:'Star Rail Special Pass',cur:20,max:20}],
+  summary:[{ic:'ic-jade-big',name:'Stellar Jade',cur:4090,max:6380},{ic:'ic-pass-big',name:'Star Rail Special Pass',cur:20,max:20}],
   progress:[
-    {t:'Now, Lay Laughter to All Stars',img:'th-laughter',rw:'ic-jade',cur:0,max:490,tag:'Trailblaze Mission Available'},
-    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:0,max:225,end:'2026-12-14T04:00:00+08:00'}],
+    {t:'Now, Lay Laughter to All Stars',img:'th-laughter',rw:'ic-jade',cur:0,max:490,tag:'Trailblaze Mission Available'}],
   soon:[
     {t:'Memory of Chaos • Echo of Darkness',img:'th-moc',rw:'ic-jade',cur:0,max:900,start:'2026-12-14T04:00:00+08:00'},
     {t:'Accumulated Point Rewards',img:'th-accumulated2',rw:'ic-jade',cur:0,max:450,start:'2026-12-14T04:00:00+08:00'}],
@@ -4334,7 +4333,8 @@ const HSR_NAIA={
     {t:'Apocalyptic Shadow • Navigator’s Netherveil',img:'th-apocalyptic',rw:'ic-jade',cur:900,max:900},
     {t:'Pure Fiction • Fiction Made Truth',img:'th-pure-fiction',rw:'ic-jade',cur:900,max:900},
     {t:'Aptitude Showcase',img:'th-done-aptitude2',rw:'ic-jade',cur:60,max:60},
-    {t:'Aptitude Showcase',img:'th-done-aptitude1',rw:'ic-jade',cur:20,max:20}],
+    {t:'Aptitude Showcase',img:'th-done-aptitude1',rw:'ic-jade',cur:20,max:20},
+    {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:225,max:225}],
   ended:[
     {t:'Aptitude Showcase',img:'th-done-aptitude3',rw:'ic-jade',cur:60,max:60},
     {t:'Accumulated Point Rewards',img:'th-accumulated',rw:'ic-jade',cur:0,max:225},
@@ -4345,6 +4345,10 @@ const HSR_NAIA_PROFILE={
   name:'Naia', level:70, badges:['A5-1','X2'], birthday:'Birthday 5/3', uid:'UID 839255530',
   signature:'For Lotus only~',
   activity:[
+    {d:'2026-12-11',t:'Advanced to Rank Amethyst Gold 7 in \u201cCurrency Wars\u201d'},
+    {d:'2026-12-11',t:'Completed \u201cCurrency Wars: Standard Gambit Amethyst Gold 4\u201d'},
+    {d:'2026-12-08',t:'Completed Pure Fiction: Starward Mode'},
+    {d:'2026-12-04',t:'Completed the The Fluffy Movie: Overheated Event'},
     {d:'2026-11-27',t:'Completed Pure Fiction: Starward Mode'},
     {d:'2026-11-27',t:'Completed Apocalyptic Shadow: Starward Mode'},
     {d:'2026-11-23',t:'Advanced to Rank Amethyst Gold 4 in \u201cCurrency Wars\u201d'},
@@ -4432,7 +4436,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261209-002037';
+const APP_BUILD='20261211-024452';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
