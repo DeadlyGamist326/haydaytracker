@@ -4436,7 +4436,7 @@ function hsrProfile(){
 
 
 /* ---------- update checker: compares APP_BUILD of the live page with this one ---------- */
-const APP_BUILD='20261211-024452';
+const APP_BUILD='20261211-024806';
 (function(){
   let shown=false, dismissed='', latest='';
   function show(b){ if(shown||dismissed===b) return; shown=true; document.getElementById('updBox').classList.add('show'); }
@@ -4686,6 +4686,7 @@ setInterval(trainAlarms,30000); setTimeout(trainAlarms,1500);
 /* ---------- Daily Training calendar: Nov 2026 - Jan 2027, days before Nov 18 count as done ---------- */
 const HC_START='2026-11-18', HC_MAX=2;
 let hcMonth=0, hcOpen=false;
+function hcSync(){ const t=hdDay(), n=(+t.slice(0,4)-2026)*12+(+t.slice(5,7)-1)-10; hcMonth=Math.max(0,Math.min(HC_MAX,n)); }   // open on the month that today falls in
 const HC_MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function hcDone(a,key){
   if(key<HC_START) return true;
@@ -4793,7 +4794,7 @@ function hsrSwitch(dir){   // dir=+1: new account slides in from the right, -1: 
   }).catch(()=>{hsrBusy=false;});
 }
 let hsrTimer=null;
-function openHsr(a){ hsrCur=HSR_ACCTS[a]?a:'lotus'; const m=document.getElementById('hsrModal'); m.dataset.acct=hsrCur; hsrBuild(); m.classList.add('hsr-show'); m.setAttribute('aria-hidden','false'); hsrPlace(); hsrEdges(); document.getElementById('hsrScroll').scrollTop=0; clearInterval(hsrTimer); hsrTimer=setInterval(hsrTick,30000); }
+function openHsr(a){ hsrCur=HSR_ACCTS[a]?a:'lotus'; hcSync(); const m=document.getElementById('hsrModal'); m.dataset.acct=hsrCur; hsrBuild(); m.classList.add('hsr-show'); m.setAttribute('aria-hidden','false'); hsrPlace(); hsrEdges(); document.getElementById('hsrScroll').scrollTop=0; clearInterval(hsrTimer); hsrTimer=setInterval(hsrTick,30000); }
 function closeHsr(){ const m=document.getElementById('hsrModal'); m.classList.remove('hsr-show'); m.setAttribute('aria-hidden','true'); clearInterval(hsrTimer); }
 (function(){
   [['hsrTrain','lotus'],['hsrTrainN','naia']].forEach(([id,a])=>{ const tr=document.getElementById(id); if(tr){ tr.addEventListener('click',e=>{ e.stopPropagation(); openHsr(a); }); tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openHsr(a); } }); } });
