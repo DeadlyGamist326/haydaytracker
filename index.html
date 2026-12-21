@@ -4330,7 +4330,7 @@ document.addEventListener('keydown',e=>{
 
 // ===== MLBB Patrick skin goal: diamonds & draws plan (day resets 4 PM Philippine time) =====
 const PK_START='2026-12-21', PK_D0=45, PK_DIA0=29, PK_GOAL=80, PK_LAST=10;
-let pkState={}; try{ pkState=JSON.parse(localStorage.getItem('pk-goal')||'{}')||{}; }catch(e){}
+let pkState={}, pkSync='…'; try{ pkState=JSON.parse(localStorage.getItem('pk-goal')||'{}')||{}; }catch(e){}
 function pkTasks(n){
   if(n===0) return [{id:'buy',t:'Buy 5 × 80 💎 diamond packs (+400 💎)',dia:400,dr:0}];
   const a=[{id:'pass',t:'Claim Weekly Diamond Pass (+20 💎)',dia:20,dr:0},{id:'half',t:'Do the daily half-price draw (−10 💎)',dia:-10,dr:1}];
@@ -4352,7 +4352,7 @@ function pkTask(n,t,can){
 }
 function pkHTML(){
   const c=pkCycle(), T=pkTotals(), pct=Math.min(100,Math.round(T.dr/PK_GOAL*100));
-  let o='<div class="pk-ttl">Patrick Skin Goal</div><div class="pk-sub">Mobile Legends · '+PK_GOAL+' draws needed · resets every 4 PM</div>'+
+  let o='<div class="pk-ttl">Patrick Skin Goal</div><div class="pk-sub">Mobile Legends · '+PK_GOAL+' draws needed · resets every 4 PM · <span id="pkSync">'+pkSync+'</span></div>'+
     '<div class="pk-stats"><span><b>'+T.dr+'</b>/'+PK_GOAL+' draws</span><span style="margin-left:auto"><b>'+T.dia+'</b> 💎</span></div><div class="pk-bar"><i style="width:'+pct+'%"></i></div>';
   if(T.dr>=PK_GOAL) o+='<div class="pk-win">🎉 80 draws reached!</div>';
   if(c.idx<0) o+='<div class="pk-today"><div class="pk-th"><b>Starts '+pkDate(0)+', 4 PM</b></div></div>';
@@ -4384,10 +4384,11 @@ document.getElementById('pkBody').addEventListener('click',e=>{
   const n=+b.dataset.n; if(n>pkCycle().idx) return;   // future days can't be ticked
   const k=b.dataset.k; if(pkState[k]) delete pkState[k]; else pkState[k]=1;
   try{ localStorage.setItem('pk-goal',JSON.stringify(pkState)); }catch(err){}
-  try{ db.ref('patrickGoal').set(pkState); }catch(err){}
-  pkRender();
+  pkPush(); pkRender();
 });
-try{ db.ref('patrickGoal').on('value',sn=>{ pkState=sn.val()||{}; try{localStorage.setItem('pk-goal',JSON.stringify(pkState));}catch(e){} pkRender(); }); }catch(e){}
+function pkSet(t){ pkSync=t; const e=document.getElementById('pkSync'); if(e) e.textContent=t; }
+function pkPush(){ pkSet('syncing…'); try{ db.ref('patrickGoal').set(pkState).then(()=>pkSet('☁ synced'),()=>pkSet('⚠ device only (not synced)')); }catch(err){ pkSet('⚠ device only (not synced)'); } }
+try{ db.ref('patrickGoal').on('value',sn=>{ pkState=sn.val()||{}; try{localStorage.setItem('pk-goal',JSON.stringify(pkState));}catch(e){} pkSet('☁ synced'); pkRender(); },()=>pkSet('⚠ device only (not synced)')); }catch(e){ pkSet('⚠ device only (not synced)'); }
 setInterval(pkDot,60000); pkDot();
 
 // ===== Lotus Reward Progress (static, read-only tracker; opened by clicking the train) =====
