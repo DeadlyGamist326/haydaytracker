@@ -615,40 +615,41 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 #pkBody{flex:1;min-height:0;display:flex;flex-direction:column;}
 .pk-mcard{flex:0 0 clamp(270px,28vw,360px);width:auto !important;max-width:none !important;height:75%;box-sizing:border-box;padding:18px 16px !important;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;}
 .pk-x{position:absolute;top:8px;right:10px;background:var(--paper-raised);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:1px 9px;font-size:16px;cursor:pointer;}
-.pk-ttl{font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--ink);}
-.pk-sub{font-size:11px;color:var(--ink-soft);margin:2px 0 12px;}
-.pk-stats{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--ink);}
-.pk-stats b{font-size:17px;}
-.pk-bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 14px;}
+.pk-ttl{font-family:var(--font-display);font-weight:600;font-size:clamp(24px,3.2vw,36px);color:var(--ink);}
+.pk-sub{font-size:14px;color:var(--ink-soft);margin:2px 0 12px;}
+.pk-stats{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:clamp(16px,2vw,22px);color:var(--ink);}
+.pk-stats b{font-size:clamp(34px,5vw,56px);line-height:1.05;}
+.pk-bar{height:12px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 14px;}
 .pk-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#ff4f8b);border-radius:5px;transition:width .3s;}
 .pk-today{border:2px solid #ff6b9a;border-radius:14px;padding:12px;background:var(--paper-raised);margin-bottom:14px;}
 .pk-th{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;}
-.pk-th b{font-size:15px;color:var(--ink);} .pk-th span{font-size:11px;color:var(--ink-soft);white-space:nowrap;}
-.pk-t{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:6px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;}
-.pk-t .bx{flex:0 0 22px;height:22px;border-radius:6px;border:2px solid var(--ink-soft);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:transparent;}
+.pk-th b{font-size:clamp(24px,2.6vw,32px);color:var(--ink);} .pk-th span{font-size:14px;color:var(--ink-soft);white-space:nowrap;}
+.pk-t{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 12px;margin-top:10px;font:inherit;font-size:clamp(17px,1.7vw,21px);color:var(--ink);cursor:pointer;}
+.pk-t .bx{flex:0 0 32px;height:32px;border-radius:8px;border:2.5px solid var(--ink-soft);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:transparent;}
 .pk-t.on{background:rgba(70,200,120,.14);border-color:rgba(70,200,120,.6);} .pk-t.on .bx{background:#34b36b;border-color:#34b36b;color:#fff;}
 .pk-t.on .tx{text-decoration:line-through;opacity:.7;}
-.pk-all{margin-top:8px;font-size:12px;color:#2e9e5b;font-weight:600;text-align:center;}
-.pk-sec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:4px 0 6px;}
+.pk-all{margin-top:12px;font-size:18px;color:#2e9e5b;font-weight:600;text-align:center;}
+.pk-sec{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:4px 0 6px;}
 .pk-day{border-top:1px solid var(--line);padding:8px 0;}
 .pk-dh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink);} .pk-dh em{font-style:normal;font-size:11px;font-weight:700;}
 .pk-dh em.ok{color:#2e9e5b;} .pk-dh em.bad{color:#e5484d;}
 .pk-day .pk-t{padding:6px 8px;font-size:12px;margin-top:4px;} .pk-day .pk-t .bx{flex-basis:18px;height:18px;font-size:12px;}
 .pk-day.fut{opacity:.45;} .pk-day.fut .pk-dh{font-size:12px;}
 .pk-tbw{overflow-x:auto;margin:0 -4px;border:1px solid var(--line);border-radius:10px;}
-.pk-tb{border-collapse:collapse;width:100%;font-size:12px;color:var(--ink);white-space:nowrap;}
-.pk-tb th{background:var(--paper-raised);font-weight:700;padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);}
-.pk-tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--line);}
+.pk-tb{border-collapse:collapse;width:100%;font-size:clamp(13px,1.4vw,19px);color:var(--ink);white-space:nowrap;}
+.pk-tb th{background:var(--paper-raised);font-weight:700;padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);}
+.pk-tb td{padding:5px 5px;text-align:right;border-bottom:1px solid var(--line);}
 .pk-tb th:first-child,.pk-tb td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);z-index:1;}
 .pk-tb th:first-child{background:var(--paper-raised);}
 .pk-tb tr:last-child td{border-bottom:0;}
 .pk-tb tr.cur td{background:rgba(255,107,154,.12);} .pk-tb tr.cur td:first-child{background:#ffe3ec;color:#3a1a26;}
 .pk-tb tr.fut td{opacity:.5;}
+.pk-r1,.pk-r2{display:block;line-height:1.15;} .pk-r2{color:var(--ink-soft);font-size:.9em;} .pk-tag{display:inline-block;background:#ff6b9a;color:#fff;border-radius:6px;padding:0 6px;font-size:.7em;margin-bottom:2px;}
 .pk-tb .m{color:var(--ink-soft);}
-.pk-c{min-width:50px;padding:3px 6px;border-radius:7px;border:1.5px solid var(--ink-soft);background:var(--paper);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;}
+.pk-c{min-width:48px;padding:4px 7px;border-radius:9px;border:2px solid var(--ink-soft);background:var(--paper);color:var(--ink);font:inherit;font-size:inherit;cursor:pointer;}
 .pk-c.on{background:#34b36b;border-color:#34b36b;color:#fff;font-weight:700;}
 .pk-ok{color:#2e9e5b;font-weight:700;} .pk-no{color:#e5484d;font-weight:700;}
-.pk-l{flex:1;min-height:0;overflow:auto;} .pk-mcard .pk-today{margin:0 !important;} .pk-ts{font-size:11px;color:var(--ink-soft);margin:-4px 0 6px;}
+.pk-l{flex:1;min-height:0;overflow:auto;} .pk-mcard .pk-today{margin:0 !important;} .pk-ts{font-size:clamp(15px,1.5vw,18px);color:var(--ink-soft);margin:-2px 0 8px;font-weight:600;}
 .pk-tb td{padding-top:clamp(5px,1.2vh,13px);padding-bottom:clamp(5px,1.2vh,13px);}
 @media(max-width:820px){.pk-wrap{flex-direction:column-reverse;align-items:stretch;gap:10px;} .pk-mcard{flex:0 0 auto;height:auto;} .pk-card{flex:1;}}
 .pk-win{text-align:center;font-weight:700;color:#ff4f8b;margin:0 0 10px;}
@@ -4363,6 +4364,8 @@ function pkCycle(){   // day number of the plan; each day runs from 4 PM to 4 PM
   return {idx:idx,left:left};
 }
 function pkDate(n){ return new Date(Date.parse(PK_START)+n*864e5).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}); }
+function pkRange(n){ return pkDate(n)+' 4 PM – '+pkDate(n+1)+' 4 PM'; }
+function pkRange2(n){ return '<span class="pk-r1">'+pkDate(n)+', 4 PM</span><span class="pk-r2">→ '+pkDate(n+1)+', 4 PM</span>'; }
 function pkDur(ms){ const m=Math.max(0,Math.floor(ms/60000)), h=Math.floor(m/60); return h+'h '+String(m%60).padStart(2,'0')+'m'; }
 function pkDone(n){ return pkTasks(n).every(t=>pkState['d'+n+'_'+t.id]); }
 function pkTotals(){ let dia=PK_DIA0, dr=PK_D0; for(let n=0;n<=PK_LAST;n++) pkTasks(n).forEach(t=>{ if(pkState['d'+n+'_'+t.id]){ dia+=t.dia; dr+=t.dr; } }); return {dia:dia,dr:dr}; }
@@ -4371,13 +4374,13 @@ function pkTask(n,t,can){
   return '<button type="button" class="pk-t'+(on?' on':'')+'" data-k="d'+n+'_'+t.id+'" data-n="'+n+'"><span class="bx">✓</span><span class="tx">'+t.t+'</span></button>';
 }
 function pkTable(cur){
-  let dia=PK_DIA0, tot=PK_D0, o='<div class="pk-tbw"><table class="pk-tb"><thead><tr><th>Day</th><th>Start</th><th>Pass</th><th>Bought</th><th>Discounted</th><th>Full</th><th>Left</th><th>Draws</th><th>Total</th><th></th></tr></thead><tbody>';
+  let dia=PK_DIA0, tot=PK_D0, o='<div class="pk-tbw"><table class="pk-tb"><thead><tr><th>Period</th><th>Start</th><th>Pass</th><th>Bought</th><th>Daily</th><th>Full</th><th>Left</th><th>Draws</th><th>Total</th><th></th></tr></thead><tbody>';
   for(let n=0;n<=PK_LAST;n++){
     const start=dia, pass=n>0?20:0, buy=n===0?400:0, half=n>0?-10:0, full=n===PK_LAST?-500:0, dr=(n>0?1:0)+(n===PK_LAST?25:0);
     dia=start+pass+buy+half+full; tot+=dr;
     const can=n<=cur, cell=(id,v,txt)=>{ if(!v) return '<td class="m">–</td>'; if(!can) return '<td>'+txt+'</td>'; return '<td><button type="button" class="pk-c'+(pkState['d'+n+'_'+id]?' on':'')+'" data-k="d'+n+'_'+id+'" data-n="'+n+'">'+txt+'</button></td>'; };
     const st=n>=cur?'':(pkDone(n)?'<span class="pk-ok">✓</span>':'<span class="pk-no">✗</span>');
-    o+='<tr class="'+(n===cur?'cur':n>cur?'fut':'')+'"><td>'+(n===cur?'Today · ':'')+'Day '+n+' <span class="m">'+pkDate(n)+'</span></td><td>'+start+'</td>'+
+    o+='<tr class="'+(n===cur?'cur':n>cur?'fut':'')+'"><td>'+(n===cur?'<span class="pk-tag">TODAY</span>':'')+pkRange2(n)+'</td><td>'+start+'</td>'+
       cell('pass',pass,'+'+pass)+cell('buy',buy,'+'+buy)+cell('half',half,'−'+(-half))+cell('full',full,'−'+(-full)+' (25)')+
       '<td>'+dia+'</td><td>'+(dr||'–')+'</td><td>'+tot+'</td><td>'+st+'</td></tr>';
   }
@@ -4389,9 +4392,9 @@ function pkHTML(){
     '<div class="pk-stats"><span><b>'+T.dr+'</b>/'+PK_GOAL+' draws</span><span style="margin-left:auto"><b>'+T.dia+'</b> 💎</span></div><div class="pk-bar"><i style="width:'+pct+'%"></i></div>';
   if(T.dr>=PK_GOAL) o+='<div class="pk-win">🎉 80 draws reached!</div>';
   let tc='';
-  if(c.idx<0) tc='<div class="pk-today"><div class="pk-th"><b>Starts '+pkDate(0)+', 4 PM</b></div></div>';
+  if(c.idx<0) tc='<div class="pk-today"><div class="pk-th"><b>Starts '+pkDate(0)+' 4 PM</b></div></div>';
   else if(c.idx<=PK_LAST){
-    tc='<div class="pk-today"><div class="pk-th"><b>Today · Day '+c.idx+'</b></div><div class="pk-ts">'+pkDate(c.idx)+' · resets in '+pkDur(c.left)+'</div>'+pkTasks(c.idx).map(t=>pkTask(c.idx,t)).join('')+
+    tc='<div class="pk-today"><div class="pk-th"><b>Today</b></div><div class="pk-ts">'+pkRange(c.idx)+'<br>resets in '+pkDur(c.left)+'</div>'+pkTasks(c.idx).map(t=>pkTask(c.idx,t)).join('')+
       (pkDone(c.idx)?'<div class="pk-all">All done for today ✓</div>':'')+'</div>';
   } else tc='<div class="pk-today"><div class="pk-th"><b>Plan finished</b></div></div>';
   o+='<div class="pk-l"><div class="pk-sec">Plan</div>'+pkTable(c.idx)+'</div>';
