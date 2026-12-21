@@ -613,7 +613,10 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .pk-wrap{display:flex;gap:16px;align-items:center;width:100%;height:100%;}
 .pk-card{position:relative;flex:1;min-width:0;max-width:none !important;width:auto !important;height:100%;max-height:none;overflow-y:auto;padding:18px 18px !important;box-sizing:border-box;display:flex;flex-direction:column;}
 #pkBody{flex:1;min-height:0;display:flex;flex-direction:column;}
-.pk-mcard{flex:0 0 clamp(270px,28vw,360px);width:auto !important;max-width:none !important;height:75%;box-sizing:border-box;padding:18px 16px !important;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;}
+.pk-mcard{flex:0 0 clamp(270px,28vw,360px);width:auto !important;max-width:none !important;height:75%;box-sizing:border-box;padding:18px 16px !important;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-start;}
+#pkMis{flex:1;display:flex;flex-direction:column;min-height:0;}
+.pk-dn{margin-top:auto;padding-top:14px;} .pk-dn .pk-sec{color:#2e9e5b;}
+.pk-big{text-align:center;padding:14px 0 6px;} .pk-bigck{width:92px;height:92px;line-height:92px;border-radius:50%;background:#34b36b;color:#fff;font-size:64px;margin:0 auto 10px;} .pk-bigt{font-size:clamp(22px,2.4vw,30px);font-weight:700;color:#2e9e5b;}
 .pk-x{position:absolute;top:8px;right:10px;background:var(--paper-raised);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:1px 9px;font-size:16px;cursor:pointer;}
 .pk-ttl{font-family:var(--font-display);font-weight:600;font-size:clamp(24px,3.2vw,36px);color:var(--ink);}
 .pk-sub{font-size:14px;color:var(--ink-soft);margin:2px 0 12px;}
@@ -4351,7 +4354,7 @@ document.addEventListener('keydown',e=>{
 
 // ===== MLBB Patrick skin goal: diamonds & draws plan (day resets 4 PM Philippine time) =====
 const PK_START='2026-12-21', PK_D0=45, PK_DIA0=29, PK_GOAL=80, PK_LAST=10;
-let pkState={}, pkSync='…', pkMis=''; try{ pkState=JSON.parse(localStorage.getItem('pk-goal')||'{}')||{}; }catch(e){}
+let pkState={}, pkSync='…', pkMis='', pkDn=''; try{ pkState=JSON.parse(localStorage.getItem('pk-goal')||'{}')||{}; }catch(e){}
 function pkTasks(n){
   if(n===0) return [{id:'buy',t:'Buy 5 × 80 💎 diamond packs (+400 💎)',dia:400,dr:0}];
   const a=[{id:'pass',t:'Claim Weekly Diamond Pass (+20 💎)',dia:20,dr:0},{id:'half',t:'Daily Discounted draw (−10 💎)',dia:-10,dr:1}];
@@ -4391,17 +4394,19 @@ function pkHTML(){
   let o='<div class="pk-ttl">Patrick Skin Goal</div><div class="pk-sub">Mobile Legends · '+PK_GOAL+' draws needed · resets every 4 PM · <span id="pkSync">'+pkSync+'</span></div>'+
     '<div class="pk-stats"><span><b>'+T.dr+'</b>/'+PK_GOAL+' draws</span><span style="margin-left:auto"><b>'+T.dia+'</b> 💎</span></div><div class="pk-bar"><i style="width:'+pct+'%"></i></div>';
   if(T.dr>=PK_GOAL) o+='<div class="pk-win">🎉 80 draws reached!</div>';
-  let tc='';
+  let tc=''; pkDn='';
   if(c.idx<0) tc='<div class="pk-today"><div class="pk-th"><b>Starts '+pkDate(0)+' 4 PM</b></div></div>';
   else if(c.idx<=PK_LAST){
-    tc='<div class="pk-today"><div class="pk-th"><b>Today</b></div><div class="pk-ts">'+pkRange(c.idx)+'<br>resets in '+pkDur(c.left)+'</div>'+pkTasks(c.idx).map(t=>pkTask(c.idx,t)).join('')+
-      (pkDone(c.idx)?'<div class="pk-all">All done for today ✓</div>':'')+'</div>';
+    const ts=pkTasks(c.idx), pend=ts.filter(t=>!pkState['d'+c.idx+'_'+t.id]), dn=ts.filter(t=>pkState['d'+c.idx+'_'+t.id]);
+    tc='<div class="pk-today"><div class="pk-th"><b>Today</b></div><div class="pk-ts">'+pkRange(c.idx)+'<br>resets in '+pkDur(c.left)+'</div>'+
+      (pend.length?pend.map(t=>pkTask(c.idx,t)).join(''):'<div class="pk-big"><div class="pk-bigck">✓</div><div class="pk-bigt">Mission Done</div></div>')+'</div>';
+    pkDn=dn.length?'<div class="pk-sec">Mission done</div>'+dn.map(t=>pkTask(c.idx,t)).join(''):'';
   } else tc='<div class="pk-today"><div class="pk-th"><b>Plan finished</b></div></div>';
   o+='<div class="pk-l"><div class="pk-sec">Plan</div>'+pkTable(c.idx)+'</div>';
   pkMis=tc;
   return o;
 }
-function pkRender(){ const b=document.getElementById('pkBody'); if(b){ b.innerHTML=pkHTML(); document.getElementById('pkMis').innerHTML='<div class="pk-sec">Mission for today</div>'+pkMis; } pkDot(); }
+function pkRender(){ const b=document.getElementById('pkBody'); if(b){ b.innerHTML=pkHTML(); document.getElementById('pkMis').innerHTML='<div class="pk-sec">Mission for today</div>'+pkMis+'<div class="pk-dn">'+pkDn+'</div>'; } pkDot(); }
 function pkDot(){ const c=pkCycle(), btn=document.getElementById('pkBtn'); if(!btn) return;
   let n=0; for(let d=0;d<=Math.min(c.idx,PK_LAST);d++) if(d>=0&&!pkDone(d)) n++;
   btn.classList.toggle('todo',n>0); document.getElementById('pkDot').textContent=n; }
