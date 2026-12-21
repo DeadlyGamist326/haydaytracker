@@ -609,7 +609,7 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 #pkBtn img{width:100%;height:auto;display:block;pointer-events:none;user-select:none;}
 #pkBtn .pk-dot{position:absolute;left:6px;top:2px;min-width:22px;height:22px;border-radius:11px;background:#e5484d;color:#fff;font:700 12px/22px var(--font-body);text-align:center;padding:0 6px;box-shadow:0 2px 6px rgba(0,0,0,.4);display:none;}
 #pkBtn.todo .pk-dot{display:block;}
-.pk-card{position:relative;max-width:380px !important;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;padding:18px 16px !important;box-sizing:border-box;}
+.pk-card{position:relative;max-width:680px !important;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;padding:18px 16px !important;box-sizing:border-box;}
 .pk-x{position:absolute;top:8px;right:10px;background:var(--paper-raised);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:1px 9px;font-size:16px;cursor:pointer;}
 .pk-ttl{font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--ink);}
 .pk-sub{font-size:11px;color:var(--ink-soft);margin:2px 0 12px;}
@@ -631,6 +631,19 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .pk-dh em.ok{color:#2e9e5b;} .pk-dh em.bad{color:#e5484d;}
 .pk-day .pk-t{padding:6px 8px;font-size:12px;margin-top:4px;} .pk-day .pk-t .bx{flex-basis:18px;height:18px;font-size:12px;}
 .pk-day.fut{opacity:.45;} .pk-day.fut .pk-dh{font-size:12px;}
+.pk-tbw{overflow-x:auto;margin:0 -4px;border:1px solid var(--line);border-radius:10px;}
+.pk-tb{border-collapse:collapse;width:100%;font-size:12px;color:var(--ink);white-space:nowrap;}
+.pk-tb th{background:var(--paper-raised);font-weight:700;padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);}
+.pk-tb td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--line);}
+.pk-tb th:first-child,.pk-tb td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);z-index:1;}
+.pk-tb th:first-child{background:var(--paper-raised);}
+.pk-tb tr:last-child td{border-bottom:0;}
+.pk-tb tr.cur td{background:rgba(255,107,154,.12);} .pk-tb tr.cur td:first-child{background:#ffe3ec;color:#3a1a26;}
+.pk-tb tr.fut td{opacity:.5;}
+.pk-tb .m{color:var(--ink-soft);}
+.pk-c{min-width:50px;padding:3px 6px;border-radius:7px;border:1.5px solid var(--ink-soft);background:var(--paper);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;}
+.pk-c.on{background:#34b36b;border-color:#34b36b;color:#fff;font-weight:700;}
+.pk-ok{color:#2e9e5b;font-weight:700;} .pk-no{color:#e5484d;font-weight:700;}
 .pk-win{text-align:center;font-weight:700;color:#ff4f8b;margin:0 0 10px;}
 
 /* ================= ITEM REQUEST TRACKER ================= */
@@ -4350,6 +4363,19 @@ function pkTask(n,t,can){
   const on=!!pkState['d'+n+'_'+t.id];
   return '<button type="button" class="pk-t'+(on?' on':'')+'" data-k="d'+n+'_'+t.id+'" data-n="'+n+'"><span class="bx">✓</span><span class="tx">'+t.t+'</span></button>';
 }
+function pkTable(cur){
+  let dia=PK_DIA0, tot=PK_D0, o='<div class="pk-tbw"><table class="pk-tb"><thead><tr><th>Day</th><th>Start</th><th>Pass</th><th>Bought</th><th>½ price</th><th>Full</th><th>Left</th><th>Draws</th><th>Total</th><th></th></tr></thead><tbody>';
+  for(let n=0;n<=PK_LAST;n++){
+    const start=dia, pass=n>0?20:0, buy=n===0?400:0, half=n>0?-10:0, full=n===PK_LAST?-500:0, dr=(n>0?1:0)+(n===PK_LAST?25:0);
+    dia=start+pass+buy+half+full; tot+=dr;
+    const can=n<=cur, cell=(id,v,txt)=>{ if(!v) return '<td class="m">–</td>'; if(!can) return '<td>'+txt+'</td>'; return '<td><button type="button" class="pk-c'+(pkState['d'+n+'_'+id]?' on':'')+'" data-k="d'+n+'_'+id+'" data-n="'+n+'">'+txt+'</button></td>'; };
+    const st=n>=cur?'':(pkDone(n)?'<span class="pk-ok">✓</span>':'<span class="pk-no">✗</span>');
+    o+='<tr class="'+(n===cur?'cur':n>cur?'fut':'')+'"><td>'+(n===cur?'Today · ':'')+'Day '+n+' <span class="m">'+pkDate(n)+'</span></td><td>'+start+'</td>'+
+      cell('pass',pass,'+'+pass)+cell('buy',buy,'+'+buy)+cell('half',half,'−'+(-half))+cell('full',full,'−'+(-full)+' (25)')+
+      '<td>'+dia+'</td><td>'+(dr||'–')+'</td><td>'+tot+'</td><td>'+st+'</td></tr>';
+  }
+  return o+'</tbody></table></div>';
+}
 function pkHTML(){
   const c=pkCycle(), T=pkTotals(), pct=Math.min(100,Math.round(T.dr/PK_GOAL*100));
   let o='<div class="pk-ttl">Patrick Skin Goal</div><div class="pk-sub">Mobile Legends · '+PK_GOAL+' draws needed · resets every 4 PM · <span id="pkSync">'+pkSync+'</span></div>'+
@@ -4360,12 +4386,7 @@ function pkHTML(){
     o+='<div class="pk-today"><div class="pk-th"><b>Today · Day '+c.idx+'</b><span>'+pkDate(c.idx)+' · resets in '+pkDur(c.left)+'</span></div>'+pkTasks(c.idx).map(t=>pkTask(c.idx,t)).join('')+
       (pkDone(c.idx)?'<div class="pk-all">All done for today ✓</div>':'')+'</div>';
   } else o+='<div class="pk-today"><div class="pk-th"><b>Plan finished</b></div></div>';
-  o+='<div class="pk-sec">Days</div>';
-  for(let n=0;n<=PK_LAST;n++){
-    if(n===c.idx) continue;
-    if(n>c.idx) o+='<div class="pk-day fut"><div class="pk-dh"><span>Day '+n+' · '+pkDate(n)+'</span></div></div>';
-    else o+='<div class="pk-day"><div class="pk-dh"><span>Day '+n+' · '+pkDate(n)+'</span>'+(pkDone(n)?'<em class="ok">Done ✓</em>':'<em class="bad">Not done</em>')+'</div>'+pkTasks(n).map(t=>pkTask(n,t)).join('')+'</div>';
-  }
+  o+='<div class="pk-sec">Plan</div>'+pkTable(c.idx);
   return o;
 }
 function pkRender(){ const b=document.getElementById('pkBody'); if(b) b.innerHTML=pkHTML(); pkDot(); }
@@ -4380,7 +4401,7 @@ document.getElementById('pkClose').addEventListener('click',closePk);
 document.getElementById('pkModal').addEventListener('mousedown',e=>{ if(e.target.id==='pkModal') closePk(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('pkModal').classList.contains('gc-show')) closePk(); });
 document.getElementById('pkBody').addEventListener('click',e=>{
-  const b=e.target.closest('.pk-t'); if(!b) return;
+  const b=e.target.closest('.pk-t,.pk-c'); if(!b) return;
   const n=+b.dataset.n; if(n>pkCycle().idx) return;   // future days can't be ticked
   const k=b.dataset.k; if(pkState[k]) delete pkState[k]; else pkState[k]=1;
   try{ localStorage.setItem('pk-goal',JSON.stringify(pkState)); }catch(err){}
