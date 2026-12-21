@@ -4387,8 +4387,11 @@ document.getElementById('pkBody').addEventListener('click',e=>{
   pkPush(); pkRender();
 });
 function pkSet(t){ pkSync=t; const e=document.getElementById('pkSync'); if(e) e.textContent=t; }
-function pkPush(){ pkSet('syncing…'); try{ db.ref('patrickGoal').set(pkState).then(()=>pkSet('☁ synced'),()=>pkSet('⚠ device only (not synced)')); }catch(err){ pkSet('⚠ device only (not synced)'); } }
-try{ db.ref('patrickGoal').on('value',sn=>{ pkState=sn.val()||{}; try{localStorage.setItem('pk-goal',JSON.stringify(pkState));}catch(e){} pkSet('☁ synced'); pkRender(); },()=>pkSet('⚠ device only (not synced)')); }catch(e){ pkSet('⚠ device only (not synced)'); }
+let pkRetry=null;
+function pkPush(){ pkSet('saving…'); clearTimeout(pkRetry);
+  const fail=()=>{ pkSet('saving…'); pkRetry=setTimeout(pkPush,5000); };   // keeps retrying until Firebase accepts it
+  try{ db.ref('patrickGoal').set(pkState).then(()=>pkSet('☁ saved'),fail); }catch(err){ fail(); } }
+try{ db.ref('patrickGoal').on('value',sn=>{ pkState=sn.val()||{}; try{localStorage.setItem('pk-goal',JSON.stringify(pkState));}catch(e){} pkSet('☁ saved'); pkRender(); },()=>pkSet('saving…')); }catch(e){ pkSet('saving…'); }
 setInterval(pkDot,60000); pkDot();
 
 // ===== Lotus Reward Progress (static, read-only tracker; opened by clicking the train) =====
