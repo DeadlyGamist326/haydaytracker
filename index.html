@@ -686,6 +686,7 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .sc-l{display:inline-block;width:32px;height:32px;line-height:30px;border-radius:8px;border:2px solid var(--line);color:var(--ink-soft);font-size:18px;}
 .sc-l.on{background:#9bd5b2;border-color:#9bd5b2;color:#fff;} .sc-hist td,.sc-hist th{opacity:.8;}
 .sc-lk{font-size:11px;color:var(--ink-soft);}
+.sc-bm{margin-top:12px;font-size:13px;color:var(--ink-soft);line-height:1.6;} .sc-bma{display:inline-block;background:var(--paper-raised);border:1px dashed var(--ink-soft);border-radius:8px;padding:2px 10px;color:var(--ink);font-weight:700;cursor:grab;text-decoration:none;}
 .sc-empty{padding:16px;color:var(--ink-soft);font-size:14px;}
 @media(max-width:600px){.sc-t th:first-child,.sc-t td:first-child{min-width:132px;padding-left:8px;} .sc-nm{font-size:14px;} .sc-cd{font-size:12px;} .sc-card{padding:14px !important;}}
 /* ================= ITEM REQUEST TRACKER ================= */
@@ -4466,6 +4467,7 @@ setInterval(pkDot,60000); pkDot();
 
 // ===== Store codes (Hay Day logo menu) =====
 const SC_REDEEM='https://store.supercell.com/hayday#redeem-code';   // the Redeem a Store Code section has id="redeem-code"
+const SC_BM="javascript:(function(){if(location.hostname!=='store.supercell.com'){return;}var c=new URLSearchParams(location.search).get('sc')||'';var i=document.querySelector('#redeem-code input');if(!i){alert('Redeem box not found');return;}if(!c){navigator.clipboard.readText().then(function(t){f(t.trim());});}else{f(c);}function f(v){var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(i,v);i.dispatchEvent(new Event('input',{bubbles:true}));i.scrollIntoView({block:'center'});i.focus();}})();";
 const SC_DEFAULT=[{id:'bcd3tg7b9ktp',name:'Festive Crate',code:'BCD3TG7B9KTP',added:'2026-12-22'},{id:'olpyst3ndr5b',name:'200x Holly',code:'OLPYST3NDR5B',added:'2026-12-17'},{id:'festivefeast',name:'Market Feast',code:'FESTIVEFEAST',added:'2026-12-11'},{id:'7bc3tgjk712d',name:'Festive Crate',code:'7BC3TGJK712D',added:'2026-12-10'},{id:'a2bek9opj123',name:'Holiday Carols',code:'A2BEK9OPJ123',added:'2026-12-04'},{id:'hayhollydays',name:'100x Holly',code:'HAYHOLLYDAYS',added:'2026-12-02'}];
 let scCodes=SC_DEFAULT, scChecks={}, scExp={}, scSync='…';
 try{ const j=JSON.parse(localStorage.getItem('sc-state')||'{}'); scChecks=j.checks||{}; scExp=j.exp||{}; }catch(e){}
@@ -4486,6 +4488,7 @@ function scHTML(){
   const act=scCodes.filter(c=>!scLocked(c)), his=scCodes.filter(scLocked);
   let o='<div class="sc-ttl">Store Codes</div><div class="sc-sub">Tick each account once its code is redeemed · <span id="scSyncT">'+scSync+'</span></div>';
   o+='<div class="sc-sec">Active ('+act.length+')</div>'+(act.length?'<div class="sc-w"><table class="sc-t"><thead>'+scHead()+'</thead><tbody>'+act.map(c=>scRow(c,false)).join('')+'</tbody></table></div>':'<div class="sc-empty">No active codes right now.</div>');
+  o+='<div class="sc-bm">Auto-fill helper: drag <a class="sc-bma" href="'+SC_BM.replace(/"/g,'&quot;')+'" onclick="return false">Fill Store Code</a> to your bookmarks bar. After tapping a code here, open that bookmark on the Store page and it types the code for you. <button type="button" class="sc-sm" data-bm="1">Copy script</button></div>';
   o+='<div class="sc-sec">Finished / Expired ('+his.length+')</div>'+(his.length?'<div class="sc-w sc-hist"><table class="sc-t"><thead>'+scHead()+'</thead><tbody>'+his.map(c=>scRow(c,true)).join('')+'</tbody></table></div>':'<div class="sc-empty">Nothing here yet. Expired codes move here with their ticks kept, and can no longer be changed.</div>');
   return o;
 }
@@ -4508,8 +4511,10 @@ document.getElementById('scClose').addEventListener('click',closeSc);
 document.getElementById('scModal').addEventListener('mousedown',e=>{ if(e.target.id==='scModal') closeSc(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('scModal').classList.contains('gc-show')) closeSc(); });
 document.getElementById('scModal').addEventListener('click',e=>{
+  const bm=e.target.closest('[data-bm]');
+  if(bm){ try{ navigator.clipboard.writeText(SC_BM); bm.textContent='Copied ✓'; setTimeout(()=>{bm.textContent='Copy script';},1500); }catch(err){} return; }
   const go=e.target.closest('[data-go]');
-  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} window.open(SC_REDEEM,'_blank','noopener'); scSet('Code '+t+' copied — paste it in the Store'); return; }
+  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} window.open(SC_REDEEM.replace('#','?sc='+encodeURIComponent(t)+'#'),'_blank','noopener'); scSet('Code '+t+' copied — paste it in the Store'); return; }
   const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
