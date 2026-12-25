@@ -4482,7 +4482,7 @@ function scDate(d){ return new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{
 function scHead(){ return '<tr><th>Code</th>'+GAME_ACCOUNTS.map(a=>'<th title="'+a.label+'"><span>'+scEmoji(a)+'</span>'+scShort(a)+'</th>').join('')+'</tr>'; }
 function scRow(c,lock){
   const ck=scChecks[c.id]||{};
-  let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:'<a href="#" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store with this code">'+c.code+' ↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
+  let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:'<a href="'+SC_REDEEM+'" target="sc:'+c.code+'" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store with this code">'+c.code+' ↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
     (lock?'':'<div class="sc-act"><button type="button" class="sc-sm" data-cp="'+c.code+'">Copy</button><button type="button" class="sc-sm" data-ex="'+c.id+'" title="Move to Finished / Expired (cannot be undone)">Expired</button></div>')+'</td>';
   GAME_ACCOUNTS.forEach(a=>{ const on=!!ck[a.id];
     o+='<td>'+(lock?'<span class="sc-l'+(on?' on':'')+'">'+(on?'✓':'–')+'</span>':'<button type="button" class="sc-b'+(on?' on':'')+'" data-c="'+c.id+'" data-a="'+a.id+'" title="'+a.label+'">'+(on?'✓':'')+'</button>')+'</td>'; });
@@ -4505,7 +4505,7 @@ function scBubble(){ const bb=document.getElementById('scBub'); if(!bb) return; 
   bb.textContent=fresh.length>1?'🎁 '+fresh.length+' new codes! Come claim them':'🎁 New code! Come claim it'; bb.classList.toggle('on',fresh.length>0&&!document.getElementById('scModal').classList.contains('gc-show')); scPlace(); }
 function scDot(){ scBubble(); const n=scCodes.filter(c=>!scLocked(c)&&GAME_ACCOUNTS.some(a=>!(scChecks[c.id]||{})[a.id])).length; const d=document.getElementById('scDot'); if(d){ d.textContent=n; d.classList.toggle('on',n>0); } }
 // Always-on-top mini window (Chrome/Edge desktop: Document Picture-in-Picture) that stays above the Supercell Store tab
-function scPip(c){
+function scPip(c,ref){
   if(!('documentPictureInPicture' in window)) return Promise.resolve(false);
   let p; try{ p=documentPictureInPicture.requestWindow({width:340,height:200}); }catch(e){ return Promise.resolve(false); }
   return p.then(w=>{ const d=w.document, mk=(t,css,txt)=>{ const e=d.createElement(t); e.style.cssText=css||''; if(txt!=null) e.textContent=txt; return e; };
@@ -4518,8 +4518,8 @@ function scPip(c){
     const b=mk('button','font:inherit;font-size:14px;padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#f4f4f4;cursor:pointer;','Copy again');
     b.onclick=()=>{ try{ w.navigator.clipboard.writeText(c.code); b.textContent='Copied ✓'; setTimeout(()=>{b.textContent='Copy again';},1200); }catch(e){} };
     d.body.appendChild(b);
-    const cd=mk('span','font-size:12px;color:#888;margin-left:10px;',''); d.body.appendChild(cd);
-    let left=20; const tm=setInterval(()=>{ left--; cd.textContent='closes in '+left+'s'; if(left<=0){ clearInterval(tm); try{ w.close(); }catch(e){} } },1000); cd.textContent='closes in '+left+'s';
+    const cd=mk('div','font-size:11px;color:#888;margin-top:8px;','This window closes when you close the Store tab.'); d.body.appendChild(cd);
+    let n=0; const tm=setInterval(()=>{ n++; let gone=false; try{ gone=ref.w?ref.w.closed:false; }catch(e){} if(gone||n>1200){ clearInterval(tm); try{ w.close(); }catch(e){} } },500);   // safety stop after 10 min
     w.addEventListener('pagehide',()=>clearInterval(tm));
     return true; }).catch(()=>false);
 }
@@ -4540,7 +4540,12 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElemen
 function scClick(e){
   if(e.target.closest('[data-fx]')){ document.getElementById('scFlo').classList.remove('on'); return; }
   const go=e.target.closest('[data-go]');
-  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t); window.open(SC_REDEEM,'sc:'+t); /* tab first: the PiP window uses up the click permission */ const pip=cc?scPip(cc):Promise.resolve(false); if(cc) pip.then(ok=>{ if(!ok) scFlo(cc); }); return; }
+  if(go){ const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t);
+    if(go.tagName!=='A'){ window.open(SC_REDEEM,'sc:'+t); return; }   // a real link: the browser opens the Store tab itself (keeps the click permission free for the mini window)
+    const ref={w:null}; const pip=cc?scPip(cc,ref):Promise.resolve(false);
+    setTimeout(()=>{ try{ ref.w=window.open('','sc:'+t); }catch(err){} },700);   // grab a handle on the Store tab so we know when it closes
+    if(cc) pip.then(ok=>{ if(!ok) scFlo(cc); });
+    return; }
   const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
