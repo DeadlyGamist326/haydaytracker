@@ -681,7 +681,7 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .sc-nm{font-weight:700;font-size:16px;} .sc-cd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.03em;} .sc-go{color:var(--teal,#0aa);text-decoration:underline;cursor:pointer;} .sc-ad{font-size:11px;color:var(--ink-soft);}
 .sc-act{display:flex;gap:6px;margin-top:4px;}
 .sc-sm{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:2px 9px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;}
-.sc-b{width:32px;height:32px;border-radius:8px;border:2px solid var(--ink-soft);background:var(--paper);color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:0;}
+.sc-b{touch-action:none;user-select:none;-webkit-user-select:none;width:32px;height:32px;border-radius:8px;border:2px solid var(--ink-soft);background:var(--paper);color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:0;}
 .sc-b.on{background:#34b36b;border-color:#34b36b;}
 .sc-l{display:inline-block;width:32px;height:32px;line-height:30px;border-radius:8px;border:2px solid var(--line);color:var(--ink-soft);font-size:18px;}
 .sc-l.on{background:#9bd5b2;border-color:#9bd5b2;color:#fff;} .sc-hist td,.sc-hist th{opacity:.8;}
@@ -4537,6 +4537,22 @@ document.getElementById('scLogo').addEventListener('keydown',e=>{ if(e.key==='En
 document.getElementById('scClose').addEventListener('click',closeSc);
 document.getElementById('scModal').addEventListener('mousedown',e=>{ if(e.target.id==='scModal') closeSc(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('scModal').classList.contains('gc-show')) closeSc(); });
+// ---- swipe / drag to tick several boxes at once ----
+let scDrag=null, scPend={};
+function scPaint(btn,val,quiet){ const cid=btn.dataset.c, a=btn.dataset.a, c=scCodes.find(x=>x.id===cid); if(!c||scLocked(c)) return;
+  if(!!(scChecks[cid]||{})[a]===val) return;
+  scChecks[cid]=scChecks[cid]||{}; if(val) scChecks[cid][a]=true; else delete scChecks[cid][a];
+  scPend[cid+'/'+a]=val?true:null;
+  btn.classList.toggle('on',val); btn.textContent=val?'✓':''; }
+function scFlush(){ const keys=Object.keys(scPend); if(!keys.length) return; const upd=scPend; scPend={}; scStore(); scSet('saving…');
+  const go=()=>{ try{ db.ref('storeCodes/checks').update(upd).then(()=>scSet('☁ saved'),()=>setTimeout(go,5000)); }catch(e){ setTimeout(go,5000); } }; go(); }
+(function(){ const m=document.getElementById('scModal');
+  m.addEventListener('pointerdown',e=>{ const b=e.target.closest('.sc-b'); if(!b||e.button>0) return; e.preventDefault();
+    const on=!!(scChecks[b.dataset.c]||{})[b.dataset.a]; scDrag={val:!on}; scPaint(b,scDrag.val); });
+  m.addEventListener('pointermove',e=>{ if(!scDrag) return; const el=document.elementFromPoint(e.clientX,e.clientY), td=el&&el.closest&&el.closest('td'), b=td&&td.querySelector('.sc-b'); if(b) scPaint(b,scDrag.val); });   // whole table cell counts, so gaps between boxes don't break the swipe
+  const end=()=>{ if(!scDrag) return; scDrag=null; scFlush(); scRender(); };
+  addEventListener('pointerup',end); addEventListener('pointercancel',end);
+})();
 function scClick(e){
   if(e.target.closest('[data-fx]')){ document.getElementById('scFlo').classList.remove('on'); return; }
   const go=e.target.closest('[data-go]');
@@ -4551,10 +4567,7 @@ function scClick(e){
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
   if(ex){ if(ex.dataset.arm!=='1'){ ex.dataset.arm='1'; ex.textContent='Sure? Tap again'; setTimeout(()=>{ if(ex.isConnected){ ex.dataset.arm=''; ex.textContent='Expired'; } },3000); return; }
     const id=ex.dataset.ex; scExp[id]=Date.now(); scStore(); scWrite('exp/'+id,scExp[id]); scRender(); return; }
-  if(b){ const c=scCodes.find(x=>x.id===b.dataset.c); if(!c||scLocked(c)) return;
-    const id=c.id, a=b.dataset.a; scChecks[id]=scChecks[id]||{};
-    const nv=scChecks[id][a]?null:true; if(nv) scChecks[id][a]=true; else delete scChecks[id][a];
-    scStore(); scWrite('checks/'+id+'/'+a,nv); scRender(); }
+  if(b&&e.detail===0){ scPaint(b,!(scChecks[b.dataset.c]||{})[b.dataset.a],true); scFlush(); scRender(); }   // keyboard (Enter/Space); mouse/touch use swipe handlers below
 }
 document.getElementById('scModal').addEventListener('click',scClick); document.getElementById('scFlo').addEventListener('click',scClick);
 try{ db.ref('storeCodes').on('value',sn=>{ const v=sn.val()||{}; scChecks=v.checks||{}; scExp=v.exp||{}; scStore(); scSet('☁ saved'); scRender(); },()=>scSet('saving…')); }catch(e){ scSet('saving…'); }
