@@ -4504,6 +4504,21 @@ function scBubble(){ const bb=document.getElementById('scBub'); if(!bb) return; 
   const fresh=scCodes.filter(c=>!scLocked(c)&&!seen.includes(c.id)&&!GAME_ACCOUNTS.some(a=>(scChecks[c.id]||{})[a.id]));
   bb.textContent=fresh.length>1?'🎁 '+fresh.length+' new codes! Come claim them':'🎁 New code! Come claim it'; bb.classList.toggle('on',fresh.length>0&&!document.getElementById('scModal').classList.contains('gc-show')); scPlace(); }
 function scDot(){ scBubble(); const n=scCodes.filter(c=>!scLocked(c)&&GAME_ACCOUNTS.some(a=>!(scChecks[c.id]||{})[a.id])).length; const d=document.getElementById('scDot'); if(d){ d.textContent=n; d.classList.toggle('on',n>0); } }
+// Always-on-top mini window (Chrome/Edge desktop: Document Picture-in-Picture) that stays above the Supercell Store tab
+function scPip(c){
+  if(!('documentPictureInPicture' in window)) return Promise.resolve(false);
+  let p; try{ p=documentPictureInPicture.requestWindow({width:340,height:200}); }catch(e){ return Promise.resolve(false); }
+  return p.then(w=>{ const d=w.document, mk=(t,css,txt)=>{ const e=d.createElement(t); e.style.cssText=css||''; if(txt!=null) e.textContent=txt; return e; };
+    d.body.style.cssText='margin:0;padding:12px 14px;font-family:system-ui,sans-serif;background:#fff;color:#1b1b1b;box-sizing:border-box;';
+    d.body.replaceChildren(
+      mk('div','font-weight:700;color:#2e9e5b;font-size:14px;','✓ Code copied — paste it in the box'),
+      mk('div','font-family:ui-monospace,Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:.05em;margin:8px 0 2px;word-break:break-all;',c.code),
+      mk('div','font-size:15px;font-weight:700;',c.name),
+      mk('div','font-size:12px;color:#666;margin-bottom:10px;','Added '+scDate(c.added)));
+    const b=mk('button','font:inherit;font-size:14px;padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#f4f4f4;cursor:pointer;','Copy again');
+    b.onclick=()=>{ try{ w.navigator.clipboard.writeText(c.code); b.textContent='Copied ✓'; setTimeout(()=>{b.textContent='Copy again';},1200); }catch(e){} };
+    d.body.appendChild(b); return true; }).catch(()=>false);
+}
 let scFloT=null;
 function scFlo(c){ const f=document.getElementById('scFlo'); if(!f) return;
   f.innerHTML='<div class="fh"><span>✓ Code copied — paste it in the Store</span><button type="button" class="fx" data-fx="1" aria-label="Close">✕</button></div><div class="fc">'+c.code+'</div><div class="fn"><b>'+c.name+'</b></div><div class="fa">Added '+scDate(c.added)+' · tap Copy again if you need it</div><div class="fb"><button type="button" class="sc-sm" data-cp="'+c.code+'">Copy again</button><button type="button" class="sc-sm" data-go="'+c.code+'">Open Store again</button></div>';
@@ -4521,7 +4536,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElemen
 function scClick(e){
   if(e.target.closest('[data-fx]')){ document.getElementById('scFlo').classList.remove('on'); return; }
   const go=e.target.closest('[data-go]');
-  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} window.open(SC_REDEEM,'sc:'+t); const cc=scCodes.find(x=>x.code===t); if(cc) scFlo(cc); return; }
+  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t); const pip=cc?scPip(cc):Promise.resolve(false); window.open(SC_REDEEM,'sc:'+t); if(cc) pip.then(ok=>{ if(!ok) scFlo(cc); }); return; }
   const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
