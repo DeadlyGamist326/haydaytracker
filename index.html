@@ -4467,7 +4467,6 @@ setInterval(pkDot,60000); pkDot();
 
 // ===== Store codes (Hay Day logo menu) =====
 const SC_REDEEM='https://store.supercell.com/hayday#redeem-code';   // the Redeem a Store Code section has id="redeem-code"
-function scScript(code){ return "(()=>{const i=document.querySelector('#redeem-code input');if(!i){console.log('Redeem box not found');return;}Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,"+JSON.stringify(code)+");i.dispatchEvent(new Event('input',{bubbles:true}));i.scrollIntoView({block:'center'});i.focus();})();"; }
 const SC_DEFAULT=[{id:'bcd3tg7b9ktp',name:'Festive Crate',code:'BCD3TG7B9KTP',added:'2026-12-22'},{id:'olpyst3ndr5b',name:'200x Holly',code:'OLPYST3NDR5B',added:'2026-12-17'},{id:'festivefeast',name:'Market Feast',code:'FESTIVEFEAST',added:'2026-12-11'},{id:'7bc3tgjk712d',name:'Festive Crate',code:'7BC3TGJK712D',added:'2026-12-10'},{id:'a2bek9opj123',name:'Holiday Carols',code:'A2BEK9OPJ123',added:'2026-12-04'},{id:'hayhollydays',name:'100x Holly',code:'HAYHOLLYDAYS',added:'2026-12-02'}];
 let scCodes=SC_DEFAULT, scChecks={}, scExp={}, scSync='…';
 try{ const j=JSON.parse(localStorage.getItem('sc-state')||'{}'); scChecks=j.checks||{}; scExp=j.exp||{}; }catch(e){}
@@ -4478,7 +4477,7 @@ function scDate(d){ return new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{
 function scHead(){ return '<tr><th>Code</th>'+GAME_ACCOUNTS.map(a=>'<th title="'+a.label+'"><span>'+scEmoji(a)+'</span>'+scShort(a)+'</th>').join('')+'</tr>'; }
 function scRow(c,lock){
   const ck=scChecks[c.id]||{};
-  let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:'<a href="#" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store and copy the fill script">'+c.code+' ↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
+  let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:'<a href="#" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store with this code">'+c.code+' ↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
     (lock?'':'<div class="sc-act"><button type="button" class="sc-sm" data-cp="'+c.code+'">Copy</button><button type="button" class="sc-sm" data-ex="'+c.id+'" title="Move to Finished / Expired (cannot be undone)">Expired</button></div>')+'</td>';
   GAME_ACCOUNTS.forEach(a=>{ const on=!!ck[a.id];
     o+='<td>'+(lock?'<span class="sc-l'+(on?' on':'')+'">'+(on?'✓':'–')+'</span>':'<button type="button" class="sc-b'+(on?' on':'')+'" data-c="'+c.id+'" data-a="'+a.id+'" title="'+a.label+'">'+(on?'✓':'')+'</button>')+'</td>'; });
@@ -4488,7 +4487,7 @@ function scHTML(){
   const act=scCodes.filter(c=>!scLocked(c)), his=scCodes.filter(scLocked);
   let o='<div class="sc-ttl">Store Codes</div><div class="sc-sub">Tick each account once its code is redeemed · <span id="scSyncT">'+scSync+'</span></div>';
   o+='<div class="sc-sec">Active ('+act.length+')</div>'+(act.length?'<div class="sc-w"><table class="sc-t"><thead>'+scHead()+'</thead><tbody>'+act.map(c=>scRow(c,false)).join('')+'</tbody></table></div>':'<div class="sc-empty">No active codes right now.</div>');
-  o+='<div class="sc-bm">Tap a code: it opens the Store and copies a ready-made script. On the Store page press F12 → Console, paste (Ctrl+V), Enter — the code is typed into the box for you. The <b>Copy</b> button copies the plain code.</div>';
+  o+='<div class="sc-bm">Tap a code: it opens the Supercell Store at the redeem box and types the code in for you (never presses Submit). One-time setup: install the free <b>Tampermonkey</b> extension, then <a class="sc-bma" href="https://raw.githubusercontent.com/DeadlyGamist326/haydaytracker/main/scripts/hayday-storecode.user.js" target="_blank" rel="noopener">install the auto-fill script</a>. Without it the code is just copied, so paste it in the box.</div>';
   o+='<div class="sc-sec">Finished / Expired ('+his.length+')</div>'+(his.length?'<div class="sc-w sc-hist"><table class="sc-t"><thead>'+scHead()+'</thead><tbody>'+his.map(c=>scRow(c,true)).join('')+'</tbody></table></div>':'<div class="sc-empty">Nothing here yet. Expired codes move here with their ticks kept, and can no longer be changed.</div>');
   return o;
 }
@@ -4512,7 +4511,7 @@ document.getElementById('scModal').addEventListener('mousedown',e=>{ if(e.target
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('scModal').classList.contains('gc-show')) closeSc(); });
 document.getElementById('scModal').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');
-  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(scScript(t)); }catch(err){} window.open(SC_REDEEM,'_blank','noopener'); scSet('Script for '+t+' copied — on the Store page press F12, open Console, Ctrl+V, Enter'); return; }
+  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} window.open(SC_REDEEM,'sc:'+t); scSet('Opening the Store with '+t+' (also copied)'); return; }
   const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
