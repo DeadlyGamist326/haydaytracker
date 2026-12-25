@@ -660,6 +660,10 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 /* ===== Store codes ===== */
 .sc-dot{position:absolute;top:-6px;right:-8px;min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font:700 10px/16px sans-serif;text-align:center;padding:0 3px;font-style:normal;display:none;}
 .sc-dot.on{display:block;}
+.sc-bub{display:none;position:fixed;z-index:2000;white-space:nowrap;background:#ff6b9a;color:#fff;font:700 13px/1.2 var(--font-display),sans-serif;padding:8px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:scBob 1.4s ease-in-out infinite;}
+.sc-bub.on{display:block;}
+.sc-bub:before{content:"";position:absolute;top:-6px;left:22px;border:6px solid transparent;border-top:0;border-bottom-color:#ff6b9a;}
+@keyframes scBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 .gc-name-modal#scModal{padding:16px;}
 .sc-card{position:relative;width:min(1180px,100%) !important;max-width:none !important;max-height:100%;overflow-y:auto;padding:18px !important;box-sizing:border-box;}
 .sc-x{position:absolute;top:10px;right:12px;z-index:3;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink);font:inherit;}
@@ -1228,7 +1232,7 @@ td.upg-cap-warn .upg-max{color:#d62828;}
 <img class="gc-corner l" src="https://raw.githubusercontent.com/DeadlyGamist326/haydaytracker/refs/heads/images/logo-cyan.webp?v=1" alt="" aria-hidden="true" draggable="false"><img class="gc-corner r" src="https://raw.githubusercontent.com/DeadlyGamist326/haydaytracker/refs/heads/images/logo-pink.webp?v=1" alt="" aria-hidden="true" draggable="false">
 <div class="games-panel">
   <div class="games-panel-head">
-    <div class="games-title"><span id="scLogo" role="button" tabindex="0" title="Store codes" style="position:relative;cursor:pointer;display:flex;"><img src="https://store.supercell.com/public/logo-RHOJMJ47.png" alt="Hay Day logo"><i class="sc-dot" id="scDot"></i></span> Hayday Tracker</div>
+    <div class="games-title"><span id="scLogo" role="button" tabindex="0" title="Store codes" style="position:relative;cursor:pointer;display:flex;"><img src="https://store.supercell.com/public/logo-RHOJMJ47.png" alt="Hay Day logo"><i class="sc-dot" id="scDot"></i><span class="sc-bub" id="scBub"></span></span> Hayday Tracker</div>
     <div id="liveClock" title="Philippines time (server-synced) — same time every reset check uses" style="font-size:12px;font-weight:700;color:var(--ink);padding:4px 10px;border:1px solid var(--line);border-radius:20px;background:var(--paper);flex-shrink:0;white-space:nowrap;">--:--:-- --</div>
     <div id="updBox" role="status" aria-live="polite"><span class="dot"></span><span class="t">Update available</span><button type="button" id="updGo">Refresh</button><button type="button" class="x" id="updX" aria-label="Dismiss">✕</button></div>
     <button type="button" id="logoBack" hidden title="Show the corner logos again" aria-label="Show the corner logos again">✨</button>
@@ -4485,11 +4489,17 @@ function scHTML(){
   return o;
 }
 function scRender(){ const b=document.getElementById('scBody'); if(b&&document.getElementById('scModal').classList.contains('gc-show')){ const w=b.querySelectorAll('.sc-w'); const sx=[...w].map(e=>e.scrollLeft), sy=document.querySelector('.sc-card').scrollTop; b.innerHTML=scHTML(); b.querySelectorAll('.sc-w').forEach((e,i)=>{ e.scrollLeft=sx[i]||0; }); document.querySelector('.sc-card').scrollTop=sy; } scDot(); }
-function scDot(){ const n=scCodes.filter(c=>!scLocked(c)&&GAME_ACCOUNTS.some(a=>!(scChecks[c.id]||{})[a.id])).length; const d=document.getElementById('scDot'); if(d){ d.textContent=n; d.classList.toggle('on',n>0); } }
+function scSeen(){ try{ return JSON.parse(localStorage.getItem('sc-seen')||'[]'); }catch(e){ return []; } }
+function scPlace(){ const bb=document.getElementById('scBub'), lg=document.getElementById('scLogo'); if(!bb||!lg) return; const r=lg.getBoundingClientRect(); bb.style.top=(r.bottom+10)+'px'; bb.style.left=Math.max(8,Math.min(r.left,innerWidth-bb.offsetWidth-8))+'px'; }
+window.addEventListener('scroll',scPlace,true); window.addEventListener('resize',scPlace);
+function scBubble(){ const bb=document.getElementById('scBub'); if(!bb) return; const seen=scSeen();
+  const fresh=scCodes.filter(c=>!scLocked(c)&&!seen.includes(c.id)&&!GAME_ACCOUNTS.some(a=>(scChecks[c.id]||{})[a.id]));
+  bb.textContent=fresh.length>1?'🎁 '+fresh.length+' new codes! Come claim them':'🎁 New code! Come claim it'; bb.classList.toggle('on',fresh.length>0&&!document.getElementById('scModal').classList.contains('gc-show')); scPlace(); }
+function scDot(){ scBubble(); const n=scCodes.filter(c=>!scLocked(c)&&GAME_ACCOUNTS.some(a=>!(scChecks[c.id]||{})[a.id])).length; const d=document.getElementById('scDot'); if(d){ d.textContent=n; d.classList.toggle('on',n>0); } }
 function scSet(t){ scSync=t; const e=document.getElementById('scSyncT'); if(e) e.textContent=t; }
 function scStore(){ try{ localStorage.setItem('sc-state',JSON.stringify({checks:scChecks,exp:scExp})); }catch(e){} }
 function scWrite(path,val){ scSet('saving…'); const go=()=>{ try{ db.ref('storeCodes/'+path).set(val).then(()=>scSet('☁ saved'),()=>setTimeout(go,5000)); }catch(e){ setTimeout(go,5000); } }; go(); }
-function openSc(){ document.getElementById('scModal').classList.add('gc-show'); scRender(); }
+function openSc(){ try{ localStorage.setItem('sc-seen',JSON.stringify(scCodes.map(c=>c.id))); }catch(e){} document.getElementById('scModal').classList.add('gc-show'); scRender(); }
 function closeSc(){ document.getElementById('scModal').classList.remove('gc-show'); }
 document.getElementById('scLogo').addEventListener('click',openSc);
 document.getElementById('scLogo').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openSc(); });
