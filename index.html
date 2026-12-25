@@ -4542,9 +4542,9 @@ function scClick(e){
   const go=e.target.closest('[data-go]');
   if(go){ const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t);
     if(go.tagName!=='A'){ window.open(SC_REDEEM,'sc:'+t); return; }   // a real link: the browser opens the Store tab itself (keeps the click permission free for the mini window)
-    const ref={w:null}; const pip=cc?scPip(cc,ref):Promise.resolve(false);
-    setTimeout(()=>{ try{ ref.w=window.open('','sc:'+t); }catch(err){} },700);   // grab a handle on the Store tab so we know when it closes
-    if(cc) pip.then(ok=>{ if(!ok) scFlo(cc); });
+    const ref={w:null};   // the Store tab opens first (the link itself); the mini window follows after a short delay
+    setTimeout(()=>{ if(!cc) return; scPip(cc,ref).then(ok=>{ if(!ok) scFlo(cc); }); },700);
+    setTimeout(()=>{ try{ ref.w=window.open('','sc:'+t); }catch(err){} },1500);   // handle on the Store tab, to know when it closes
     return; }
   const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
