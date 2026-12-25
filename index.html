@@ -683,6 +683,7 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .sc-sm{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:2px 9px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;}
 .sc-b{touch-action:none;user-select:none;-webkit-user-select:none;width:32px;height:32px;border-radius:8px;border:2px solid var(--ink-soft);background:var(--paper);color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:0;}
 .sc-b.on{background:#34b36b;border-color:#34b36b;}
+.sc-b.sc-sel{box-shadow:0 0 0 4px rgba(51,153,255,.55);border-color:#3399ff;}
 .sc-l{display:inline-block;width:32px;height:32px;line-height:30px;border-radius:8px;border:2px solid var(--line);color:var(--ink-soft);font-size:18px;}
 .sc-l.on{background:#9bd5b2;border-color:#9bd5b2;color:#fff;} .sc-hist td,.sc-hist th{opacity:.8;}
 .sc-lk{font-size:11px;color:var(--ink-soft);}
@@ -4546,11 +4547,16 @@ function scPaint(btn,val,quiet){ const cid=btn.dataset.c, a=btn.dataset.a, c=scC
   btn.classList.toggle('on',val); btn.textContent=val?'✓':''; }
 function scFlush(){ const keys=Object.keys(scPend); if(!keys.length) return; const upd=scPend; scPend={}; scStore(); scSet('saving…');
   const go=()=>{ try{ db.ref('storeCodes/checks').update(upd).then(()=>scSet('☁ saved'),()=>setTimeout(go,5000)); }catch(e){ setTimeout(go,5000); } }; go(); }
-(function(){ const m=document.getElementById('scModal');
-  m.addEventListener('pointerdown',e=>{ const b=e.target.closest('.sc-b'); if(!b||e.button>0) return; e.preventDefault();
-    const on=!!(scChecks[b.dataset.c]||{})[b.dataset.a]; scDrag={val:!on}; scPaint(b,scDrag.val); });
-  m.addEventListener('pointermove',e=>{ if(!scDrag) return; const el=document.elementFromPoint(e.clientX,e.clientY), td=el&&el.closest&&el.closest('td'), b=td&&td.querySelector('.sc-b'); if(b) scPaint(b,scDrag.val); });   // whole table cell counts, so gaps between boxes don't break the swipe
-  const end=()=>{ if(!scDrag) return; scDrag=null; scFlush(); scRender(); };
+(function(){ const m=document.getElementById('scModal'); let sel=[];
+  const cellAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el&&el.closest?el.closest('td'):null; };
+  const clearSel=()=>{ sel.forEach(b=>b.classList.remove('sc-sel')); sel=[]; };
+  const mark=(td)=>{ clearSel(); if(!td||!scDrag||td.closest('table')!==scDrag.table) return;
+    const r1=Math.min(scDrag.r,td.parentNode.rowIndex), r2=Math.max(scDrag.r,td.parentNode.rowIndex), c1=Math.min(scDrag.c,td.cellIndex), c2=Math.max(scDrag.c,td.cellIndex);
+    for(let r=r1;r<=r2;r++){ const row=scDrag.table.rows[r]; for(let c=Math.max(1,c1);c<=c2;c++){ const b=row.cells[c]&&row.cells[c].querySelector('.sc-b'); if(b){ b.classList.add('sc-sel'); sel.push(b); } } } };
+  m.addEventListener('pointerdown',e=>{ const td=e.target.closest&&e.target.closest('td'), b=td&&td.querySelector('.sc-b'); if(!b||e.button>0||!e.target.closest('.sc-b')) return; e.preventDefault();
+    const on=!!(scChecks[b.dataset.c]||{})[b.dataset.a]; scDrag={val:!on,table:td.closest('table'),r:td.parentNode.rowIndex,c:td.cellIndex}; mark(td); });
+  m.addEventListener('pointermove',e=>{ if(!scDrag) return; const td=cellAt(e.clientX,e.clientY); if(td) mark(td); });   // drag a rectangle: every box inside it gets ticked (or unticked)
+  const end=()=>{ if(!scDrag) return; const v=scDrag.val; sel.forEach(b=>scPaint(b,v)); clearSel(); scDrag=null; scFlush(); scRender(); };
   addEventListener('pointerup',end); addEventListener('pointercancel',end);
 })();
 function scClick(e){
