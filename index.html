@@ -4536,7 +4536,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElemen
 function scClick(e){
   if(e.target.closest('[data-fx]')){ document.getElementById('scFlo').classList.remove('on'); return; }
   const go=e.target.closest('[data-go]');
-  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t); const pip=cc?scPip(cc):Promise.resolve(false); window.open(SC_REDEEM,'sc:'+t); if(cc) pip.then(ok=>{ if(!ok) scFlo(cc); }); return; }
+  if(go){ e.preventDefault(); const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t); window.open(SC_REDEEM,'sc:'+t); /* tab first: the PiP window uses up the click permission */ const pip=cc?scPip(cc):Promise.resolve(false); if(cc) pip.then(ok=>{ if(!ok) scFlo(cc); }); return; }
   const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
