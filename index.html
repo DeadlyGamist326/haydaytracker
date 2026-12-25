@@ -4484,7 +4484,7 @@ function scHead(){ return '<tr><th>Code</th>'+GAME_ACCOUNTS.map(a=>'<th title="'
 function scRow(c,lock){
   const ck=scChecks[c.id]||{};
   let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:'<a href="'+SC_REDEEM.replace('#','?sc='+c.code+'#')+'" target="sc:'+c.code+'" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store with this code">'+c.code+' ↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
-    (lock?'':'<div class="sc-act"><button type="button" class="sc-sm" data-cp="'+c.code+'">Copy</button><button type="button" class="sc-sm" data-ex="'+c.id+'" title="Move to Finished / Expired (cannot be undone)">Expired</button></div>')+'</td>';
+    (lock?'':'<div class="sc-act"><button type="button" class="sc-sm" data-cp="'+c.code+'">Copy</button></div>')+'</td>';
   GAME_ACCOUNTS.forEach(a=>{ const on=!!ck[a.id];
     o+='<td>'+(lock?'<span class="sc-l'+(on?' on':'')+'">'+(on?'✓':'–')+'</span>':'<button type="button" class="sc-b'+(on?' on':'')+'" data-c="'+c.id+'" data-a="'+a.id+'" title="'+a.label+'">'+(on?'✓':'')+'</button>')+'</td>'; });
   return o+'</tr>';
@@ -4568,11 +4568,9 @@ function scClick(e){
     setTimeout(()=>{ if(!cc) return; scPip(cc,ref).then(ok=>{ if(!ok) scFlo(cc); }); },700);
     setTimeout(()=>{ try{ ref.w=window.open('','sc:'+t); }catch(err){} },1500);   // handle on the Store tab, to know when it closes
     return; }
-  const cp=e.target.closest('[data-cp]'), ex=e.target.closest('[data-ex]'), b=e.target.closest('.sc-b');
+  const cp=e.target.closest('[data-cp]'), b=e.target.closest('.sc-b');
   if(cp){ const t=cp.dataset.cp; const ok=()=>{ cp.textContent='Copied ✓'; setTimeout(()=>{cp.textContent='Copy';},1200); };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(err){} return; }
-  if(ex){ if(ex.dataset.arm!=='1'){ ex.dataset.arm='1'; ex.textContent='Sure? Tap again'; setTimeout(()=>{ if(ex.isConnected){ ex.dataset.arm=''; ex.textContent='Expired'; } },3000); return; }
-    const id=ex.dataset.ex; scExp[id]=Date.now(); scStore(); scWrite('exp/'+id,scExp[id]); scRender(); return; }
   if(b&&e.detail===0){ scPaint(b,!(scChecks[b.dataset.c]||{})[b.dataset.a],true); scFlush(); scRender(); }   // keyboard (Enter/Space); mouse/touch use swipe handlers below
 }
 document.getElementById('scModal').addEventListener('click',scClick); document.getElementById('scFlo').addEventListener('click',scClick);

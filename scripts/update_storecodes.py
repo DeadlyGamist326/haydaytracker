@@ -50,7 +50,7 @@ for f in reversed(found):               # page lists newest first -> insert olde
         print("NEW:", f["code"], f["name"]); changed = True
 onpage = {f["code"].lower() for f in found}
 for c in data["codes"]:
-    if len(found) >= 3 and c["id"] not in onpage and not c.get("expired"):   # guard: a tiny/partial page never expires things
+    if len(found) >= 1 and c["id"] not in onpage and not c.get("expired"):   # a code that is no longer listed on brawlnetwork = expired
         c["expired"] = True; print("EXPIRED:", c["code"]); changed = True
 if changed:
     data["updated"] = today
