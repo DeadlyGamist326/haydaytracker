@@ -4483,7 +4483,7 @@ function scDate(d){ return new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{
 function scHead(){ return '<tr><th>Code</th>'+GAME_ACCOUNTS.map(a=>'<th title="'+a.label+'"><span>'+scEmoji(a)+'</span>'+scShort(a)+'</th>').join('')+'</tr>'; }
 function scRow(c,lock){
   const ck=scChecks[c.id]||{};
-  let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:c.code+' <a href="'+SC_REDEEM.replace('#','?sc='+c.code+'#sc='+c.code+'&')+'" target="sc:'+c.code+'" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store with this code" aria-label="Open the Supercell Store">↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
+  let o='<tr><td><div class="sc-nm">'+c.name+'</div><div class="sc-cd">'+(lock?c.code:c.code+' <a href="'+SC_REDEEM.replace('#','?sc='+c.code+'#')+'" target="sc:'+c.code+'" class="sc-go" data-go="'+c.code+'" title="Open the Supercell Store with this code" aria-label="Open the Supercell Store">↗</a>')+'</div><div class="sc-ad">Added '+scDate(c.added)+(lock?' · <span class="sc-lk">🔒 locked</span>':'')+'</div>'+
     (lock?'':'<div class="sc-act"><button type="button" class="sc-sm" data-cp="'+c.code+'">Copy</button></div>')+'</td>';
   GAME_ACCOUNTS.forEach(a=>{ const on=!!ck[a.id];
     o+='<td>'+(lock?'<span class="sc-l'+(on?' on':'')+'">'+(on?'✓':'–')+'</span>':'<button type="button" class="sc-b'+(on?' on':'')+'" data-c="'+c.id+'" data-a="'+a.id+'" title="'+a.label+'">'+(on?'✓':'')+'</button>')+'</td>'; });
@@ -4563,7 +4563,7 @@ function scClick(e){
   if(e.target.closest('[data-fx]')){ document.getElementById('scFlo').classList.remove('on'); return; }
   const go=e.target.closest('[data-go]');
   if(go){ const t=go.dataset.go; try{ navigator.clipboard.writeText(t); }catch(err){} const cc=scCodes.find(x=>x.code===t);
-    if(go.tagName!=='A'){ window.open(SC_REDEEM.replace('#','?sc='+t+'#sc='+t+'&'),'sc:'+t); return; }   // a real link: the browser opens the Store tab itself (keeps the click permission free for the mini window)
+    if(go.tagName!=='A'){ window.open(SC_REDEEM.replace('#','?sc='+t+'#'),'sc:'+t); return; }   // a real link: the browser opens the Store tab itself (keeps the click permission free for the mini window)
     const ref={w:null};   // the Store tab opens first (the link itself); the mini window follows after a short delay
     setTimeout(()=>{ if(!cc) return; scPip(cc,ref).then(ok=>{ if(!ok) scFlo(cc); }); },700);
     setTimeout(()=>{ try{ ref.w=window.open('','sc:'+t); }catch(err){} },1500);   // handle on the Store tab, to know when it closes
