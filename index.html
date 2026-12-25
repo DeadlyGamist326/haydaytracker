@@ -4517,7 +4517,11 @@ function scPip(c){
       mk('div','font-size:12px;color:#666;margin-bottom:10px;','Added '+scDate(c.added)));
     const b=mk('button','font:inherit;font-size:14px;padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#f4f4f4;cursor:pointer;','Copy again');
     b.onclick=()=>{ try{ w.navigator.clipboard.writeText(c.code); b.textContent='Copied ✓'; setTimeout(()=>{b.textContent='Copy again';},1200); }catch(e){} };
-    d.body.appendChild(b); return true; }).catch(()=>false);
+    d.body.appendChild(b);
+    const cd=mk('span','font-size:12px;color:#888;margin-left:10px;',''); d.body.appendChild(cd);
+    let left=20; const tm=setInterval(()=>{ left--; cd.textContent='closes in '+left+'s'; if(left<=0){ clearInterval(tm); try{ w.close(); }catch(e){} } },1000); cd.textContent='closes in '+left+'s';
+    w.addEventListener('pagehide',()=>clearInterval(tm));
+    return true; }).catch(()=>false);
 }
 let scFloT=null;
 function scFlo(c){ const f=document.getElementById('scFlo'); if(!f) return;
