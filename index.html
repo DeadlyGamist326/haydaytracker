@@ -2295,8 +2295,8 @@ function markLastSave(){   // remembers who saved last (shared through Firebase)
 function lastSaveShow(v){
   const el=document.getElementById('lastSaveTag'); if(!el||!v||!v.ts) return;
   const d=new Date(v.ts);
-  el.textContent='Last save: '+d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+' by '+(v.by||'Someone');
-  el.title=d.toLocaleString('en-US',{dateStyle:'full',timeStyle:'short'}); el.classList.add('on');
+  el.textContent='Last save: '+d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' by '+(v.by||'Someone');
+  el.classList.add('on');
 }
 function writeCheckValue(key, val){
   markLastSave();
