@@ -900,6 +900,10 @@ table.games-table{border-collapse:collapse;width:100%;height:100%;table-layout:f
 .upg-table th.upg-grp.exp{background:rgba(76,175,80,.16);}
 .upg-gclr{margin-left:6px;font:inherit;font-size:11px;font-weight:700;padding:1px 8px;border-radius:7px;border:1px solid var(--ink-soft);background:var(--paper);color:var(--ink);cursor:pointer;}
 .upg-gclr.arm{background:#c0392b;color:#fff;border-color:#c0392b;}
+.upg-gsw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin-left:10px;line-height:1.1;}
+.upg-gsd{font-size:10px;font-weight:600;color:var(--ink-soft);min-height:12px;white-space:nowrap;}
+.upg-gsv{font:inherit;font-size:11px;font-weight:700;padding:2px 12px;border-radius:7px;border:1px solid var(--ink-soft);background:var(--paper);color:var(--ink);cursor:pointer;}
+.upg-gsv.lotus{background:#1e88e5;border-color:#1e88e5;color:#fff;} .upg-gsv.naia{background:#e91e8c;border-color:#e91e8c;color:#fff;}
 .upg-capw{display:inline-flex;flex-direction:column;align-items:center;gap:1px;}
 .upg-max{font-size:10px;font-weight:700;color:var(--ink-soft);line-height:1;}
 .upg-cap-hd small{display:block;font-size:10px;font-weight:600;opacity:.75;}
@@ -5610,7 +5614,11 @@ function buildUpgradeTable(){
   const gb=document.createElement('th'); gb.colSpan=4; gb.className='upg-grp barn'; gb.textContent='🏚️ Barn';
   const gs=document.createElement('th'); gs.colSpan=4; gs.className='upg-grp silo upg-sep'; gs.textContent='🌾 Silo';
   const ge=document.createElement('th'); ge.colSpan=EXPANSION_MATS.length; ge.className='upg-grp exp upg-sep'; ge.textContent='🏞️ Expansion';
-  [[gb,'barn'],[gs,'silo'],[ge,'exp']].forEach(x=>{ const bt=document.createElement('button'); bt.type='button'; bt.className='upg-gclr'; bt.textContent='Clear'; bt.title='Set every '+x[1]+' material count to 0 (click twice)'; bt.onclick=()=>upgClearGroup(x[1],bt); x[0].appendChild(document.createTextNode(' ')); x[0].appendChild(bt); });
+  [[gb,'barn'],[gs,'silo'],[ge,'exp']].forEach(x=>{ const bt=document.createElement('button'); bt.type='button'; bt.className='upg-gclr'; bt.textContent='Clear'; bt.title='Set every '+x[1]+' material count to 0 (click twice)'; bt.onclick=()=>upgClearGroup(x[1],bt); x[0].appendChild(document.createTextNode(' ')); x[0].appendChild(bt);
+    const w=document.createElement('span'); w.className='upg-gsw'; const dt=document.createElement('small'); dt.className='upg-gsd'; dt.setAttribute('data-g',x[1]);
+    const sv=document.createElement('button'); sv.type='button'; sv.className='upg-gsv'; sv.setAttribute('data-g',x[1]); sv.textContent='Save'; sv.title='Save this group now and stamp the date';
+    sv.onclick=()=>upgGroupSave(x[1],sv); w.appendChild(dt); w.appendChild(sv); x[0].appendChild(w); });
+  upgGroupUI();
   rg.appendChild(gb); rg.appendChild(gs); rg.appendChild(ge); thead.appendChild(rg);
   const r2=document.createElement('tr');
   upgCols().forEach((m,i)=>{
@@ -5735,6 +5743,24 @@ document.getElementById('upgSave').onclick=function(){
   const b=this; b.textContent='Saved ✓'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.textContent='Save'; },1500);
 };
 // Clear buttons: two clicks to confirm, one Undo step. "Current stored" capacity cells are never touched.
+let upgGS={};   // last Save per group: {barn:{by,ts}, silo:{...}, exp:{...}}, shared through Firebase
+function upgGroupUI(){
+  document.querySelectorAll('#upgTable .upg-gsv').forEach(b=>{
+    const v=upgGS[b.getAttribute('data-g')], by=String((v&&v.by)||'').toLowerCase();
+    b.classList.toggle('lotus',by.includes('lotus')); b.classList.toggle('naia',by.includes('naia'));
+  });
+  document.querySelectorAll('#upgTable .upg-gsd').forEach(d=>{
+    const v=upgGS[d.getAttribute('data-g')];
+    d.textContent=v&&v.ts?new Date(v.ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+new Date(v.ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  });
+}
+function upgGroupSave(g,btn){
+  const a=document.activeElement; if(a && a.classList && a.classList.contains('upg-input')) a.blur();   // commits the number being typed
+  const v={by:deviceName||'Someone',ts:Date.now()}; upgGS[g]=v; upgGroupUI(); markLastSave(true);
+  try{ db.ref('meta/groupSave/'+g).set({by:v.by,ts:firebase.database.ServerValue.TIMESTAMP}); }catch(e){}
+  btn.textContent='Saved ✓'; clearTimeout(btn._t); btn._t=setTimeout(()=>{ btn.textContent='Save'; },1500);
+}
+try{ db.ref('meta/groupSave').on('value',sn=>{ upgGS=sn.val()||{}; upgGroupUI(); }); }catch(e){}
 const UPG_GROUPS={barn:['bolts','planks','ducttape'],silo:['nails','screws','panels'],exp:EXP_IDS};
 function upgClearMats(ids){
   const changes={};
